@@ -86,7 +86,7 @@ A camisa e as mangas somem de cima para baixo (na transformação lenta e na ins
 | `stackOutlineColorMode` | texto / `""` | Vale na forma **base**. `"pulse"` ou `"gradient"` para o outline da forma empilhável. `""` = usa o modo do próprio outline da empilhável. |
 | `scleraColor` | texto / `""` | Cor da esclera (parte branca do olho), por exemplo `"#FFFFFF"`. Vazio = cor padrão do jogo. |
 | `noEyebrows` | boolean / `false` | Esconde as sobrancelhas: não desenha a camada de sobrancelha e usa a textura `ssj3eyebrows_eye_N` do DMZ (a do SSJ3) por cima, escolhida pelo tipo de olho do jogador. |
-| `angularEyes` | `"auto"` / `true` / `false` | Só com o mod **DMZ Blink** (DMZ Face Animations) instalado. `true` força os olhos angulares na forma (ex.: Kaioken, MUI, que usam o cabelo base); `false` tira os olhos angulares (ex.: SSJ dominado); `"auto"` (padrão) deixa o Blink decidir pelo cabelo (`ssj`, `ssj2`, `ssj3`, `ssj4`). Numa forma stack, o valor da stack vale mais que o da forma base. |
+| `eyeShape` | `"auto"` / `"angular"` / `"power50"` / `"power80"` / `"normal"` | Só com o mod **DMZ Blink** instalado. `"auto"` (padrão): o Blink decide pelo cabelo. `"angular"`: olhos angulares sempre. `"power50"`: angulares com 50% ou mais de liberação de poder (ex.: SSJ2). `"power80"`: angulares com 80% ou mais (ex.: SSJ Dominado e God). `"normal"`: olhos comuns sempre. Numa forma stack, o valor da stack vale mais que o da forma base. Substitui a antiga `angularEyes`. |
 | `eyeliner` | boolean / `false` | Desenha o delineado nos olhos (usa a textura `ssj4_eyes_N` do DMZ, escolhida pelo tipo de olho do jogador). |
 | `eyelinerColor` | texto / `"#000000"` | Cor do delineado. |
 | `chargeKiAnimation` | `true` / `false` / `"overcharge"` | `false`: o jogador **não** faz a pose de carregar ki (fica parado). `"overcharge"`: usa a animação `base.ki_overcharge` ao carregar ki. |
@@ -234,3 +234,11 @@ As caixas começam com a cor do JSON da forma (`hairTintColor`/`tintColor` e `ey
 ## Voltar à forma base mais rápido (2.10.0)
 
 O DMZ não sincronizava com o servidor na hora ao voltar à base por esse caminho; agora sincroniza como o Descend normal. (Em servidor dedicado o mod precisa estar também no servidor; no singleplayer já vale.)
+
+## Novidades da 2.11.0
+
+- **Roupa do Kaioken (stack) vence a da forma base**: se a stack tem roupa configurada em `forms`, ela é usada mesmo com SSJ ativo. Sem roupa na stack, vale a da forma.
+- **Cores do SSJ4 GT por mundo e por jogador**: as cores da Customização agora valem só para o mundo (save ou servidor) e o jogador em que foram escolhidas. As cores antigas (globais) são ignoradas e precisam ser escolhidas de novo.
+- **Overcharge**: os raios do surto, quando a forma não tem raios próprios, usam a cor da aura.
+- **Peitoral +0,1 px** sobre a calça (armadura do Vegeta cortada).
+- **`eyeShape`** (DMZ Blink) no lugar de `angularEyes`.

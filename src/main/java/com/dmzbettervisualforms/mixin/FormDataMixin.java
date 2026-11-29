@@ -37,8 +37,8 @@ public abstract class FormDataMixin implements FormOptionsAccess {
     @Unique private String eyelinerColor = "#000000";
     /** true (default) = DMZ's own pose; false = stand still (idle); "overcharge" = base.ki_overcharge. Gson reads true/false literals into a String too. */
     @Unique private String chargeKiAnimation = "true";
-    /** "auto" (default: the DMZ Blink mod decides by the hair type), or true/false to force angular eyes on/off. */
-    @Unique private String angularEyes = "auto";
+    /** DMZ Blink eyes: "auto" (default: Blink decides by the hair), "angular", "power50", "power80" or "normal". */
+    @Unique private String eyeShape = "auto";
     /** Tint of hair, eyebrows and tail of THIS form (empty / -1 = the form's own tint, like stackTint*). */
     @Unique private String hairTintColor = "";
     @Unique private Double hairTintIntensity = -1.0;
@@ -152,12 +152,15 @@ public abstract class FormDataMixin implements FormOptionsAccess {
     }
 
     @Override
-    @Nullable
-    public Boolean dmzfo$angularEyes() {
-        String value = angularEyes == null ? "" : angularEyes.trim().toLowerCase(java.util.Locale.ROOT);
-        if (value.equals("true") || value.equals("yes") || value.equals("on")) return Boolean.TRUE;
-        if (value.equals("false") || value.equals("no") || value.equals("off")) return Boolean.FALSE;
-        return null;
+    public String dmzfo$eyeShape() {
+        String v = eyeShape == null ? "" : eyeShape.trim().toLowerCase(java.util.Locale.ROOT);
+        return switch (v) {
+            case "angular", "always", "angular_always" -> "angular";
+            case "power50", "50", "angular_50", "ssj2" -> "power50";
+            case "power80", "80", "angular_80", "god", "dominado" -> "power80";
+            case "normal", "none", "never", "normal_always" -> "normal";
+            default -> "auto";
+        };
     }
 
     @Override

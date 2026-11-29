@@ -55,9 +55,8 @@ public interface FormOptionsAccess {
     /** "default", "none" (idle) or "overcharge" (base.ki_overcharge). */
     String dmzfo$chargeKiMode();
 
-    /** {@code true}/{@code false} = force angular eyes on/off (DMZ Blink); {@code null} = automatic (decided by the hair type). */
-    @Nullable
-    Boolean dmzfo$angularEyes();
+    /** DMZ Blink eyes: "auto", "angular" (always), "power50" (angular at >=50% power release), "power80" (>=80%) or "normal" (never). */
+    String dmzfo$eyeShape();
 
     /**
      * A cached copy of this form with another tint: {@code color} null/empty keeps the form's own tintColor,

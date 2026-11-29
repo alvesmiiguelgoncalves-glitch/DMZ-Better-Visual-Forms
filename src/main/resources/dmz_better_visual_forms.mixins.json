@@ -31,7 +31,8 @@
     "AuraFxStateMixin",
     "BlinkAngularEyesMixin",
     "FormVisualTransitionMixin",
-    "CharacterCustomizationScreenMixin"
+    "CharacterCustomizationScreenMixin",
+    "ChestOverPantsMixin"
   ],
   "server": [],
   "injectors": {

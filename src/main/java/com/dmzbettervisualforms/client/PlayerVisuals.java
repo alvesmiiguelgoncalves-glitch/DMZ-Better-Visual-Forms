@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * Cores que SO o jogador local escolhe na tela de Customizacao (tint do cabelo e cor dos olhos do SSJ4 GT).
- * Ficam em {@code config/dmz_better_visual_forms-player.json}; nao mexem nos JSON das formas nem aparecem para outros jogadores.
+ * Valem so para o mundo + jogador atual (chave \"mundo|uuid|opcao\"). Ficam em {@code config/dmz_better_visual_forms-player.json}; nao mexem nos JSON das formas nem aparecem para outros jogadores.
  * Enquanto o jogador nao escolhe nada, vale a cor do JSON da forma.
  */
 public final class PlayerVisuals {
@@ -77,7 +77,7 @@ public final class PlayerVisuals {
     @Nullable
     public static synchronized String custom(String key) {
         load();
-        String value = VALUES.get(key);
+        String value = VALUES.get(scoped(key));
         return value == null || value.isEmpty() ? null : value;
     }
 
@@ -86,7 +86,7 @@ public final class PlayerVisuals {
         load();
         String value = custom(key);
         if (value == null) return null;
-        return RGB.computeIfAbsent(key + "=" + value, k -> {
+        return RGB.computeIfAbsent(scoped(key) + "=" + value, k -> {
             try {
                 String hex = value.startsWith("#") ? value.substring(1) : value;
                 int rgb = Integer.parseInt(hex, 16);
@@ -99,7 +99,7 @@ public final class PlayerVisuals {
 
     public static synchronized void set(String key, String hex) {
         load();
-        VALUES.put(key, hex);
+        VALUES.put(scoped(key), hex);
         save();
     }
 
@@ -123,6 +123,23 @@ public final class PlayerVisuals {
             }
         }
         return value == null || value.isEmpty() ? (fallbackEye1 != null ? fallbackEye1 : "#FFFFFF") : value;
+    }
+
+    /** Mundo (singleplayer: nome do save; multiplayer: endereco do servidor) + UUID do jogador local. */
+    private static String scoped(String key) {
+        Minecraft mc = Minecraft.getInstance();
+        String world = "unknown";
+        try {
+            if (mc.getSingleplayerServer() != null) {
+                world = "sp:" + mc.getSingleplayerServer().getWorldData().getLevelName();
+            } else if (mc.getCurrentServer() != null) {
+                world = "mp:" + mc.getCurrentServer().ip;
+            }
+        } catch (RuntimeException ignored) {
+            // fica "unknown"
+        }
+        String player = mc.player != null ? mc.player.getUUID().toString() : "noplayer";
+        return world + "|" + player + "|" + key;
     }
 
     private static void load() {

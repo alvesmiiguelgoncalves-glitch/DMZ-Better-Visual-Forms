@@ -26,7 +26,7 @@ public final class FormMatcher {
      * @return {@code null} = roupa original do DMZ; senao o nome da pasta de texturas dentro de {@code textures/armor/}
      *         ({@code ssj4gt}, {@code ssj4d}, o nome escolhido no JSON das formas ou {@link #NO_ARMS}).
      *
-     * <p>Prioridade: combinacao forma+stack &gt; forma (lista ou SSJ4 automatico) &gt; stack.</p>
+     * <p>Prioridade: combinacao forma+stack &gt; stack (Kaioken) &gt; forma (lista ou SSJ4 automatico).</p>
      */
     @Nullable
     public static String profileFor(StatsData stats, FormTransition.Look look) {
@@ -50,14 +50,7 @@ public final class FormMatcher {
             if (combo != null) return resolve(combo, look);
         }
 
-        // 2) forma: da lista ou SSJ4 detectado pelo modelo
-        if (formKey != null) {
-            FormsConfig.Entry listed = FormsConfig.lookupKey(formKey);
-            String profile = listed != null ? resolve(listed, look) : bySsj4Model(look);
-            if (profile != null) return profile;
-        }
-
-        // 3) stack
+        // 2) stack (Kaioken etc.): vence a roupa da forma base
         if (stackKey != null) {
             FormsConfig.Entry stack = FormsConfig.lookupKey(stackKey);
             if (stack == null) stack = FormsConfig.lookupKey(stackGroupKey);
@@ -65,6 +58,13 @@ public final class FormMatcher {
                 String profile = resolve(stack, look);
                 if (profile != null) return profile;
             }
+        }
+
+        // 3) forma: da lista ou SSJ4 detectado pelo modelo
+        if (formKey != null) {
+            FormsConfig.Entry listed = FormsConfig.lookupKey(formKey);
+            String profile = listed != null ? resolve(listed, look) : bySsj4Model(look);
+            if (profile != null) return profile;
         }
 
         // formas "buffed" sem perfil proprio: roupa original do DMZ (a manga fica, como antes da 2.1.0)
