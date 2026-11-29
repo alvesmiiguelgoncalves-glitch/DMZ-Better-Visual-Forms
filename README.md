@@ -249,8 +249,14 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 
 - `falseForm.enabled`: liga/desliga.
 - `falseForm.pairs`: lista `"grupo:forma=grupo:forma"` (forma que sorteia = forma de aparência).
-- `falseForm.maxChance` (95) e `falseForm.zeroAtMastery` (40): `chance = maxChance × (1 − maestria / zeroAtMastery)`, 0% a partir de `zeroAtMastery`.
+- `falseForm.maxChancePercent` (8) e `falseForm.zeroAtMastery` (40): `chance = maxChance × (1 − maestria / zeroAtMastery)`, 0% a partir de `zeroAtMastery`.
 - Abaixo de `falseForm.alwaysCommonBelowMastery` (5%) de maestria a forma é sempre a comum, o que inclui o primeiro despertar. A aparência falsa nunca aparece nas prévias dos menus (criação de personagem, V, X). O cabelo também vem da forma falsa. O sorteio é refeito a cada transformação.
 - Todos veem o mesmo resultado: o sorteio sai do UUID do jogador e do tempo do mundo, calculado em cada cliente.
 
 **Roupa do SSJ Falso (2.12.3):** a roupa não é a do SSJ comum. O mod usa a entrada da forma falsa em `dmz_better_visual_forms-forms.json` (ex.: `"race.dragonminez.saiyan.form.falseform.falsesupersaiyan": "ssjfalse"`, ou `false` para a roupa original do DMZ). Sem entrada, procura sozinho uma pasta em `textures/armor/` com "false" no nome (addon ou resource pack); se não houver, fica a roupa original do DMZ.
+
+## 2.13.0
+
+- **SSJ Falso mais raro:** agora é uma referência escondida. A chance é de no máximo 8% (`falseForm.maxChancePercent`) logo depois dos 5% de maestria, e cai até 0% aos 40%.
+- **Transição do SSJ Falso:** aura, olhos, tint da pele, cauda e sobrancelha também acompanham a carga da transformação (antes só mudavam o cabelo e a roupa).
+- **Tiara das Joias de Controle:** a aparência do `restrainedsupersaiyan` (menos o tamanho do modelo) vai para o SSJ e o SSJ Mastered; o Ikari deixa de receber a do DMZ. Config em `tiara.enabled` e `tiara.pairs` (`"forma=aparência"`, a aparência pode ser `grupo:forma` ou só o nome).

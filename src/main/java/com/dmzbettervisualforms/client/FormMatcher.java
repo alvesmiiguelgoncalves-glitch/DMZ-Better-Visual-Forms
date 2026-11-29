@@ -41,7 +41,7 @@ public final class FormMatcher {
 
         // SSJ Falso: roupa propria da forma falsa (config da forma falsa, ou uma pasta de texturas com "false" no nome)
         if (look.hasForm()) {
-            String fake = FalseForm.fakeKey(character, stats, null, safe(look.formGroup()).toLowerCase(java.util.Locale.ROOT),
+            String fake = FalseForm.clothesKey(character, stats, null, safe(look.formGroup()).toLowerCase(java.util.Locale.ROOT),
                     safe(look.form()).toLowerCase(java.util.Locale.ROOT));
             if (fake != null) {
                 int colon = fake.indexOf(':');

@@ -47,6 +47,8 @@ public final class SsjArmorConfig {
     public static final ForgeConfigSpec.DoubleValue FALSE_FORM_MAX_CHANCE;
     public static final ForgeConfigSpec.DoubleValue FALSE_FORM_ZERO_AT_MASTERY;
     public static final ForgeConfigSpec.DoubleValue FALSE_FORM_COMMON_BELOW;
+    public static final ForgeConfigSpec.BooleanValue TIARA_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> TIARA_PAIRS;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -113,8 +115,9 @@ public final class SsjArmorConfig {
                 .defineListAllowEmpty("pairs", List.of("ssgrades:supersaiyan=falseform:falsesupersaiyan"), o -> o instanceof String);
 
         FALSE_FORM_MAX_CHANCE = builder
-                .comment("Chance (%) da aparencia falsa com 0% de maestria. A chance cai linearmente ate 0% em zeroAtMastery.")
-                .defineInRange("maxChance", 95.0, 0.0, 100.0);
+                .comment("Chance (%) da aparencia falsa no inicio (logo depois de alwaysCommonBelowMastery). A chance cai linearmente ate 0% em zeroAtMastery.",
+                        "Baixa de proposito: o SSJ Falso e uma referencia rara, nao a regra.")
+                .defineInRange("maxChancePercent", 8.0, 0.0, 100.0);
 
         FALSE_FORM_ZERO_AT_MASTERY = builder
                 .comment("Maestria (%) a partir da qual a aparencia falsa nunca mais aparece.",
@@ -124,6 +127,19 @@ public final class SsjArmorConfig {
         FALSE_FORM_COMMON_BELOW = builder
                 .comment("Abaixo desta maestria (%) a forma e SEMPRE a comum (o comeco da maestria nunca e falso).")
                 .defineInRange("alwaysCommonBelowMastery", 5.0, 0.0, 100.0);
+
+        builder.pop();
+
+        builder.push("tiara");
+
+        TIARA_ENABLED = builder
+                .comment("Tiara das Joias de Controle: as formas de pairs ganham a aparencia (menos o tamanho) da forma indicada, e o Ikari deixa de ganhar a do DMZ.")
+                .define("enabled", true);
+
+        TIARA_PAIRS = builder
+                .comment("Pares \"forma que muda=forma usada como aparencia\". A aparencia pode ser \"grupo:forma\" ou so o nome da forma (procura em todos os grupos).")
+                .defineListAllowEmpty("pairs", List.of("ssgrades:supersaiyan=restrainedsupersaiyan", "ssgrades:supersaiyanmastered=restrainedsupersaiyan"),
+                        o -> o instanceof String);
 
         builder.pop();
         SPEC = builder.build();

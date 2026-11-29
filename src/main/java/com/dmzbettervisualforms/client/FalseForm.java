@@ -50,7 +50,7 @@ public final class FalseForm {
             "incompatibleWith", "shareMasteryWith", "shareMasteryMultiplier", "triggerItemCosts", "durationItemCosts", "mobEffects"));
 
     private static final Map<UUID, Decision> DECISIONS = new ConcurrentHashMap<>();
-    private static final Map<FormConfig.FormData, Merged> CACHE = new IdentityHashMap<>();
+    private static final Map<FormConfig.FormData, Map<FormConfig.FormData, FormConfig.FormData>> CACHE = new IdentityHashMap<>();
     private static final Gson GSON = new Gson();
 
     private FalseForm() {
@@ -66,11 +66,54 @@ public final class FalseForm {
                     ? new Decision(d.formKey(), d.fake(), Phase.LEFT, player.level().getGameTime()) : d);
         }
         if (original == null) return null;
-        String fakeKey = fakeKey(character, stats, original,
-                nz(character.getActiveFormGroup()).toLowerCase(Locale.ROOT), nz(character.getActiveForm()).toLowerCase(Locale.ROOT));
-        if (fakeKey == null) return original;
-        FormConfig.FormData fake = lookup(character, fakeKey);
-        return fake == null ? original : merge(original, fake);
+        Pick pick = pick(character, stats, original,
+                nz(character.getActiveFormGroup()).toLowerCase(Locale.ROOT), nz(character.getActiveForm()).toLowerCase(Locale.ROOT), false);
+        if (pick == null) return original;
+        FormConfig.FormData fake = lookup(character, pick.key());
+        return fake == null ? original : merge(original, fake, pick.keepSize());
+    }
+
+    /** A aparencia de outra forma: {@code key} = "grupo:forma" (ou so "forma"); {@code keepSize} = nao muda o tamanho do modelo. */
+    public record Pick(String key, boolean keepSize) {
+    }
+
+    /** Para o cabelo (e o que mais e buscado pelo nome da forma): vale o SSJ Falso sorteado e a Tiara das Joias. */
+    @Nullable
+    public static String fakeKey(Character character, @Nullable StatsData stats, @Nullable FormConfig.FormData original, String group, String form) {
+        Pick pick = pick(character, stats, original, group, form, false);
+        return pick == null ? null : pick.key();
+    }
+
+    /** Para a roupa: so vale o SSJ Falso sorteado (a Tiara nao troca a roupa). */
+    @Nullable
+    public static String clothesKey(Character character, @Nullable StatsData stats, @Nullable FormConfig.FormData original, String group, String form) {
+        Pick pick = pick(character, stats, original, group, form, true);
+        return pick == null ? null : pick.key();
+    }
+
+    @Nullable
+    public static Pick pick(Character character, @Nullable StatsData stats, @Nullable FormConfig.FormData original, String group, String form, boolean clothes) {
+        if (stats == null || DMZSkinLayer.PREVIEW_MODE) return null;
+        Player player = stats.getPlayer();
+        if (player == null || !player.level().isClientSide() || character.isFused()) return null;
+        if (!clothes && SsjArmorConfig.TIARA_ENABLED.get() && wearsTiara(player)) {
+            String tiara = pairIn(SsjArmorConfig.TIARA_PAIRS.get(), group + ":" + form);
+            if (tiara != null) return new Pick(tiara, true);
+        }
+        String rolled = rolledKey(character, stats, original, group, form);
+        return rolled == null ? null : new Pick(rolled, false);
+    }
+
+    /** Tiara das Joias de Controle (capacete do Broly Z), inclusive como cosmetico. */
+    public static boolean wearsTiara(Player player) {
+        net.minecraft.world.item.ItemStack head = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+        if (com.dragonminez.client.render.compat.CosmeticArmorCompat.isLoaded()) {
+            net.minecraft.world.item.ItemStack cosmetic = com.dragonminez.client.render.compat.CosmeticArmorCompat
+                    .getCosmeticStack(player, net.minecraft.world.entity.EquipmentSlot.HEAD);
+            if (cosmetic != null) head = cosmetic;
+        }
+        return !head.isEmpty() && head.is(com.dragonminez.common.init.MainItems.BROLY_Z_ARMOR
+                .get(net.minecraft.world.item.ArmorItem.Type.HELMET).get());
     }
 
     /**
@@ -78,11 +121,9 @@ public final class FalseForm {
      * Nunca vale no servidor, nas previas dos menus (criacao de personagem, V, X) nem com fusao.
      */
     @Nullable
-    public static String fakeKey(Character character, @Nullable StatsData stats, @Nullable FormConfig.FormData original, String group, String form) {
-        if (stats == null || DMZSkinLayer.PREVIEW_MODE) return null;
+    private static String rolledKey(Character character, StatsData stats, @Nullable FormConfig.FormData original, String group, String form) {
         Player player = stats.getPlayer();
-        if (player == null || !player.level().isClientSide()) return null;
-        if (!SsjArmorConfig.FALSE_FORM_ENABLED.get() || character.isFused()) return null;
+        if (!SsjArmorConfig.FALSE_FORM_ENABLED.get()) return null;
         String formKey = group + ":" + form;
         String fakeKey = pairFor(formKey);
         if (fakeKey == null) return null;
@@ -117,13 +158,19 @@ public final class FalseForm {
 
     @Nullable
     public static FormConfig.FormData lookup(Character character, String key) {
-        int colon = key.indexOf(':');
-        if (colon <= 0) return null;
         try {
-            return ConfigManager.getForm(character.getRaceName(), key.substring(0, colon), key.substring(colon + 1));
+            int colon = key.indexOf(':');
+            if (colon > 0) return ConfigManager.getForm(character.getRaceName(), key.substring(0, colon), key.substring(colon + 1));
+            // so o nome da forma: procura em todos os grupos da raca
+            for (FormConfig group : ConfigManager.getAllFormsForRace(character.getRaceName()).values()) {
+                for (FormConfig.FormData data : group.getForms().values()) {
+                    if (data.getName() != null && data.getName().equalsIgnoreCase(key)) return data;
+                }
+            }
         } catch (RuntimeException e) {
-            return null;
+            // sem forma
         }
+        return null;
     }
 
     private static boolean roll(Player player, Character character, FormConfig.FormData original, String group, String form) {
@@ -145,7 +192,12 @@ public final class FalseForm {
 
     @Nullable
     private static String pairFor(String formKey) {
-        for (String entry : SsjArmorConfig.FALSE_FORM_PAIRS.get()) {
+        return pairIn(SsjArmorConfig.FALSE_FORM_PAIRS.get(), formKey);
+    }
+
+    @Nullable
+    private static String pairIn(java.util.List<? extends String> pairs, String formKey) {
+        for (String entry : pairs) {
             int eq = entry.indexOf('=');
             if (eq <= 0) continue;
             if (entry.substring(0, eq).trim().toLowerCase(Locale.ROOT).equals(formKey)) {
@@ -155,27 +207,46 @@ public final class FalseForm {
         return null;
     }
 
-    private static synchronized FormConfig.FormData merge(FormConfig.FormData original, FormConfig.FormData fake) {
-        Merged cached = CACHE.get(original);
-        if (cached != null && cached.fake() == fake) return cached.merged();
+    private static synchronized FormConfig.FormData merge(FormConfig.FormData original, FormConfig.FormData fake, boolean keepSize) {
+        Map<FormConfig.FormData, FormConfig.FormData> byFake = CACHE.computeIfAbsent(original, k -> new IdentityHashMap<>());
+        FormConfig.FormData cached = byFake.get(keepSize ? KEEP_SIZE_MARK : fake);
+        Merged hit = keepSize ? MERGED_KEEP.get(original) : null;
+        if (!keepSize && cached != null) return cached;
+        if (keepSize && hit != null && hit.fake() == fake) return hit.merged();
         try {
             JsonObject base = GSON.toJsonTree(original).getAsJsonObject();
             JsonObject look = GSON.toJsonTree(fake).getAsJsonObject();
             Set<String> keys = new HashSet<>(base.keySet());
             keys.addAll(look.keySet());
             for (String key : keys) {
-                if (KEEP.contains(key)) continue;
+                if (KEEP.contains(key) || (keepSize && key.equals("modelScaling"))) continue;
                 JsonElement value = look.get(key);
                 if (value != null) base.add(key, value);
                 else base.remove(key);
             }
             FormConfig.FormData merged = GSON.fromJson(base, FormConfig.FormData.class);
             if (CACHE.size() > 64) CACHE.clear();
-            CACHE.put(original, new Merged(fake, merged));
+            if (MERGED_KEEP.size() > 64) MERGED_KEEP.clear();
+            if (keepSize) MERGED_KEEP.put(original, new Merged(fake, merged));
+            else CACHE.computeIfAbsent(original, k -> new IdentityHashMap<>()).put(fake, merged);
             return merged;
         } catch (RuntimeException e) {
             return original;
         }
+    }
+
+    /** Copias que mantem o tamanho do original (Tiara). */
+    private static final Map<FormConfig.FormData, Merged> MERGED_KEEP = new IdentityHashMap<>();
+    private static final FormConfig.FormData KEEP_SIZE_MARK = new FormConfig.FormData();
+
+    /** Mesma troca para uma forma da carga da transformacao (que o DMZ monta direto do config, sem passar pelo personagem). */
+    @Nullable
+    public static FormConfig.FormData visualFor(Character character, @Nullable StatsData stats, String group, String form, @Nullable FormConfig.FormData original) {
+        if (original == null) return null;
+        Pick pick = pick(character, stats, original, nz(group).toLowerCase(Locale.ROOT), nz(form).toLowerCase(Locale.ROOT), false);
+        if (pick == null) return original;
+        FormConfig.FormData fake = lookup(character, pick.key());
+        return fake == null ? original : merge(original, fake, pick.keepSize());
     }
 
     private static String nz(@Nullable String s) {
