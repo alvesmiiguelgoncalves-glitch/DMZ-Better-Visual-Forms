@@ -32,7 +32,8 @@
     "BlinkAngularEyesMixin",
     "FormVisualTransitionMixin",
     "CharacterCustomizationScreenMixin",
-    "ChestOverPantsMixin"
+    "ChestOverPantsMixin",
+    "CharacterFalseFormMixin"
   ],
   "server": [],
   "injectors": {

@@ -42,6 +42,10 @@ public final class SsjArmorConfig {
     public static final ForgeConfigSpec.IntValue RAYS_TEMP_SECONDS;
     public static final ForgeConfigSpec.BooleanValue OOZARU_TEAR_CLOTHES;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> OOZARU_KEEP_CLOTHES;
+    public static final ForgeConfigSpec.BooleanValue FALSE_FORM_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> FALSE_FORM_PAIRS;
+    public static final ForgeConfigSpec.DoubleValue FALSE_FORM_MAX_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue FALSE_FORM_ZERO_AT_MASTERY;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -92,6 +96,29 @@ public final class SsjArmorConfig {
                         "ex.: \"bardock\" vale para bardock_armor e bardockdbs_armor.")
                 .defineListAllowEmpty("oozaruKeepClothes", List.of("bardock", "broly", "gine", "king_vegeta", "raditz", "turles",
                         "vegeta_saiyan", "vegetaz_armor", "vegetanamek", "vegetasuper"), o -> o instanceof String);
+
+        builder.pop();
+
+        builder.push("falseForm");
+
+        FALSE_FORM_ENABLED = builder
+                .comment("SSJ Falso (so visual): ao se transformar, as formas de falseFormPairs podem aparecer com a aparencia de outra forma.",
+                        "Nome, poder, ki e maestria continuam os da forma original. O primeiro despertar nunca e falso.")
+                .define("enabled", true);
+
+        FALSE_FORM_PAIRS = builder
+                .comment("Pares \"forma que sorteia=forma usada como aparencia\", no formato grupo:forma=grupo:forma.",
+                        "A aparencia (aura, outline, olhos, tint, modelo, cabelo, animacao) e lida da forma falsa do proprio DMZ.")
+                .defineListAllowEmpty("pairs", List.of("ssgrades:supersaiyan=falseform:falsesupersaiyan"), o -> o instanceof String);
+
+        FALSE_FORM_MAX_CHANCE = builder
+                .comment("Chance (%) da aparencia falsa com 0% de maestria. A chance cai linearmente ate 0% em zeroAtMastery.")
+                .defineInRange("maxChance", 95.0, 0.0, 100.0);
+
+        FALSE_FORM_ZERO_AT_MASTERY = builder
+                .comment("Maestria (%) a partir da qual a aparencia falsa nunca mais aparece.",
+                        "chance = maxChance * (1 - maestria / zeroAtMastery)")
+                .defineInRange("zeroAtMastery", 40.0, 1.0, 100.0);
 
         builder.pop();
         SPEC = builder.build();

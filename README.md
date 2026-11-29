@@ -242,3 +242,13 @@ O DMZ não sincronizava com o servidor na hora ao voltar à base por esse caminh
 - **Overcharge**: os raios do surto, quando a forma não tem raios próprios, usam a cor da aura.
 - **Peitoral +0,1 px** sobre a calça (armadura do Vegeta cortada).
 - **`eyeShape`** (DMZ Blink) no lugar de `angularEyes`.
+
+## SSJ Falso (2.12.0) – só visual
+
+Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_visual_forms-client.toml`), o jogador pode aparecer com a **aparência** de outra forma, por padrão `ssgrades:supersaiyan=falseform:falsesupersaiyan`. Aura, outline, olhos, tint, modelo, cabelo e animação vêm da forma falsa do próprio DMZ (lida na hora, então as suas alterações nela valem). Nome, poder, ki, drenos e maestria continuam os da forma original.
+
+- `falseForm.enabled`: liga/desliga.
+- `falseForm.pairs`: lista `"grupo:forma=grupo:forma"` (forma que sorteia = forma de aparência).
+- `falseForm.maxChance` (95) e `falseForm.zeroAtMastery` (40): `chance = maxChance × (1 − maestria / zeroAtMastery)`, 0% a partir de `zeroAtMastery`.
+- O primeiro despertar (sem maestria registrada) é sempre a forma comum. O sorteio é refeito a cada transformação.
+- Todos veem o mesmo resultado: o sorteio sai do UUID do jogador e do tempo do mundo, calculado em cada cliente.
