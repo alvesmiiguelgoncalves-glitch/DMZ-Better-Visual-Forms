@@ -45,6 +45,7 @@ public final class FormMatcher {
                     safe(look.form()).toLowerCase(java.util.Locale.ROOT));
             if (fake != null) {
                 int colon = fake.indexOf(':');
+                if (colon <= 0) return FalseForm.autoProfile();
                 FormsConfig.Entry own = FormsConfig.lookup(race, fake.substring(0, colon), fake.substring(colon + 1));
                 if (own != null) return resolve(own, look);
                 return FalseForm.autoProfile(); // pode ser null = roupa original do DMZ (nunca a do SSJ comum)

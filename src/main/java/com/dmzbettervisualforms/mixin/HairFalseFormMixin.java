@@ -35,6 +35,7 @@ public abstract class HairFalseFormMixin {
         String key = fake(character, group, formName);
         if (key == null) return;
         int colon = key.indexOf(':');
+        if (colon <= 0) return;
         cir.setReturnValue(styleForForm(player, character, key.substring(0, colon), key.substring(colon + 1)));
     }
 
@@ -44,6 +45,7 @@ public abstract class HairFalseFormMixin {
         String key = fake(character, group, formName);
         if (key == null) return;
         int colon = key.indexOf(':');
+        if (colon <= 0) return;
         cir.setReturnValue(rgbForForm(character, key.substring(0, colon), key.substring(colon + 1), hairRgb));
     }
 

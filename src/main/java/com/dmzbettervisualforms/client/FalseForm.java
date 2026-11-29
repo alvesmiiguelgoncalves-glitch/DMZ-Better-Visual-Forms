@@ -98,10 +98,27 @@ public final class FalseForm {
         if (player == null || !player.level().isClientSide() || character.isFused()) return null;
         if (!clothes && SsjArmorConfig.TIARA_ENABLED.get() && wearsTiara(player)) {
             String tiara = pairIn(SsjArmorConfig.TIARA_PAIRS.get(), group + ":" + form);
-            if (tiara != null) return new Pick(tiara, true);
+            if (tiara != null) return new Pick(normalize(character, tiara), true);
         }
         String rolled = rolledKey(character, stats, original, group, form);
-        return rolled == null ? null : new Pick(rolled, false);
+        return rolled == null ? null : new Pick(normalize(character, rolled), false);
+    }
+
+    /** Sempre "grupo:forma": uma chave so com o nome da forma e resolvida procurando em todos os grupos da raca. */
+    private static String normalize(Character character, String key) {
+        if (key.indexOf(':') > 0) return key;
+        try {
+            for (var entry : ConfigManager.getAllFormsForRace(character.getRaceName()).entrySet()) {
+                for (FormConfig.FormData data : entry.getValue().getForms().values()) {
+                    if (data.getName() != null && data.getName().equalsIgnoreCase(key)) {
+                        return entry.getKey().toLowerCase(Locale.ROOT) + ":" + key;
+                    }
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // fica como esta
+        }
+        return key;
     }
 
     /** Tiara das Joias de Controle (capacete do Broly Z), inclusive como cosmetico. */
