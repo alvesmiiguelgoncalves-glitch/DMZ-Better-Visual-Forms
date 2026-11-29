@@ -33,7 +33,8 @@
     "FormVisualTransitionMixin",
     "CharacterCustomizationScreenMixin",
     "ChestOverPantsMixin",
-    "CharacterFalseFormMixin"
+    "CharacterFalseFormMixin",
+    "HairFalseFormMixin"
   ],
   "server": [],
   "injectors": {

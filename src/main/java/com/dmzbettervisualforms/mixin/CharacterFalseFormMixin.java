@@ -12,10 +12,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** SSJ Falso: so no cliente (jogador de nivel cliente), o personagem devolve a forma com a aparencia falsa. Ver {@link FalseForm}. */
 @Mixin(value = Character.class, remap = false)
-public abstract class CharacterFalseFormMixin {
+public abstract class CharacterFalseFormMixin implements com.dmzbettervisualforms.util.CharacterAccess {
 
     @Shadow
     private transient StatsData statsData;
+
+    @Override
+    public StatsData bvf$stats() {
+        return statsData;
+    }
 
     @Inject(method = "getActiveFormData", at = @At("RETURN"), cancellable = true, remap = false)
     private void bvf$falseForm(CallbackInfoReturnable<FormConfig.FormData> cir) {

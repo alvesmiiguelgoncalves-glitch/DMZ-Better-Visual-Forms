@@ -46,6 +46,7 @@ public final class SsjArmorConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> FALSE_FORM_PAIRS;
     public static final ForgeConfigSpec.DoubleValue FALSE_FORM_MAX_CHANCE;
     public static final ForgeConfigSpec.DoubleValue FALSE_FORM_ZERO_AT_MASTERY;
+    public static final ForgeConfigSpec.DoubleValue FALSE_FORM_COMMON_BELOW;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -119,6 +120,10 @@ public final class SsjArmorConfig {
                 .comment("Maestria (%) a partir da qual a aparencia falsa nunca mais aparece.",
                         "chance = maxChance * (1 - maestria / zeroAtMastery)")
                 .defineInRange("zeroAtMastery", 40.0, 1.0, 100.0);
+
+        FALSE_FORM_COMMON_BELOW = builder
+                .comment("Abaixo desta maestria (%) a forma e SEMPRE a comum (o comeco da maestria nunca e falso).")
+                .defineInRange("alwaysCommonBelowMastery", 5.0, 0.0, 100.0);
 
         builder.pop();
         SPEC = builder.build();

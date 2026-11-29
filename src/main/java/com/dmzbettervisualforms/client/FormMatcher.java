@@ -39,6 +39,18 @@ public final class FormMatcher {
             return NAKED;
         }
 
+        // SSJ Falso: roupa propria da forma falsa (config da forma falsa, ou uma pasta de texturas com "false" no nome)
+        if (look.hasForm()) {
+            String fake = FalseForm.fakeKey(character, stats, null, safe(look.formGroup()).toLowerCase(java.util.Locale.ROOT),
+                    safe(look.form()).toLowerCase(java.util.Locale.ROOT));
+            if (fake != null) {
+                int colon = fake.indexOf(':');
+                FormsConfig.Entry own = FormsConfig.lookup(race, fake.substring(0, colon), fake.substring(colon + 1));
+                if (own != null) return resolve(own, look);
+                return FalseForm.autoProfile(); // pode ser null = roupa original do DMZ (nunca a do SSJ comum)
+            }
+        }
+
         String formKey = look.hasForm() ? FormsConfig.formKey(race, safe(look.formGroup()), look.form()) : null;
         String stackKey = look.hasStack() ? FormsConfig.stackKey(safe(look.stackGroup()), look.stack()) : null;
         String stackGroupKey = look.hasStack() ? FormsConfig.stackKey(safe(look.stackGroup()), "*") : null;

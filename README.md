@@ -250,5 +250,7 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 - `falseForm.enabled`: liga/desliga.
 - `falseForm.pairs`: lista `"grupo:forma=grupo:forma"` (forma que sorteia = forma de aparência).
 - `falseForm.maxChance` (95) e `falseForm.zeroAtMastery` (40): `chance = maxChance × (1 − maestria / zeroAtMastery)`, 0% a partir de `zeroAtMastery`.
-- O primeiro despertar (sem maestria registrada) é sempre a forma comum. O sorteio é refeito a cada transformação.
+- Abaixo de `falseForm.alwaysCommonBelowMastery` (5%) de maestria a forma é sempre a comum, o que inclui o primeiro despertar. A aparência falsa nunca aparece nas prévias dos menus (criação de personagem, V, X). O cabelo também vem da forma falsa. O sorteio é refeito a cada transformação.
 - Todos veem o mesmo resultado: o sorteio sai do UUID do jogador e do tempo do mundo, calculado em cada cliente.
+
+**Roupa do SSJ Falso (2.12.3):** a roupa não é a do SSJ comum. O mod usa a entrada da forma falsa em `dmz_better_visual_forms-forms.json` (ex.: `"race.dragonminez.saiyan.form.falseform.falsesupersaiyan": "ssjfalse"`, ou `false` para a roupa original do DMZ). Sem entrada, procura sozinho uma pasta em `textures/armor/` com "false" no nome (addon ou resource pack); se não houver, fica a roupa original do DMZ.
