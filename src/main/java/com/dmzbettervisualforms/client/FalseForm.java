@@ -29,7 +29,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class FalseForm {
 
-    private record Decision(String formKey, boolean fake) {
+    private enum Phase {PENDING, ACTIVE, LEFT}
+
+    /** PENDING = sorteado durante a carga, antes da forma ficar ativa; LEFT = acabou de sair (a volta ainda mostra a aparencia). */
+    private record Decision(String formKey, boolean fake, Phase phase, long stamp) {
     }
 
     private record Merged(FormConfig.FormData fake, FormConfig.FormData merged) {
@@ -57,8 +60,10 @@ public final class FalseForm {
     public static FormConfig.FormData apply(Character character, @Nullable StatsData stats, @Nullable FormConfig.FormData original) {
         if (stats == null) return original;
         Player player = stats.getPlayer();
-        if (player != null && original == null && !DECISIONS.isEmpty() && player.level().isClientSide()) {
-            DECISIONS.remove(player.getUUID()); // saiu da forma: o proximo sorteio e novo
+        if (player != null && original == null && !DECISIONS.isEmpty() && player.level().isClientSide() && stats.getCharacter() == character) {
+            // saiu da forma: a volta (destransformacao) ainda mostra a aparencia; o proximo sorteio e novo
+            DECISIONS.computeIfPresent(player.getUUID(), (id, d) -> d.phase() == Phase.ACTIVE
+                    ? new Decision(d.formKey(), d.fake(), Phase.LEFT, player.level().getGameTime()) : d);
         }
         if (original == null) return null;
         String fakeKey = fakeKey(character, stats, original,
@@ -81,14 +86,30 @@ public final class FalseForm {
         String formKey = group + ":" + form;
         String fakeKey = pairFor(formKey);
         if (fakeKey == null) return null;
-        // so vale para a forma que o jogador esta usando de verdade
-        if (!formKey.equals(nz(character.getActiveFormGroup()).toLowerCase(Locale.ROOT) + ":" + nz(character.getActiveForm()).toLowerCase(Locale.ROOT))) return null;
+        boolean active = formKey.equals(nz(character.getActiveFormGroup()).toLowerCase(Locale.ROOT) + ":" + nz(character.getActiveForm()).toLowerCase(Locale.ROOT));
+        long now = player.level().getGameTime();
 
         Decision decision = DECISIONS.get(player.getUUID());
-        if (decision == null || !decision.formKey().equals(formKey)) {
+        boolean matches = decision != null && decision.formKey().equals(formKey);
+        boolean usable;
+        if (active) {
+            usable = matches && (decision.phase() == Phase.ACTIVE
+                    || (decision.phase() == Phase.PENDING && now - decision.stamp() <= 600)
+                    || (decision.phase() == Phase.LEFT && now - decision.stamp() <= 40)); // queda de 1 tick (ex.: ao ativar o Kaioken) nao sorteia de novo
+            if (usable && decision.phase() != Phase.ACTIVE) {
+                decision = new Decision(formKey, decision.fake(), Phase.ACTIVE, now);
+                DECISIONS.put(player.getUUID(), decision);
+            }
+        } else {
+            // carga (antes de ativar) ou volta (depois de sair) da transformacao
+            usable = matches && ((decision.phase() == Phase.LEFT && now - decision.stamp() <= 40)
+                    || (decision.phase() == Phase.PENDING && now - decision.stamp() <= 600)
+                    || decision.phase() == Phase.ACTIVE);
+        }
+        if (!usable) {
             if (original == null) original = lookup(character, formKey);
             if (original == null) return null;
-            decision = new Decision(formKey, roll(player, character, original, group, form));
+            decision = new Decision(formKey, roll(player, character, original, group, form), active ? Phase.ACTIVE : Phase.PENDING, now);
             DECISIONS.put(player.getUUID(), decision);
         }
         return decision.fake() ? fakeKey : null;
