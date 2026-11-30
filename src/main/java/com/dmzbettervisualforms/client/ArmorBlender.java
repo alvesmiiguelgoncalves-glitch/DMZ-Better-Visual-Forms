@@ -98,9 +98,7 @@ public final class ArmorBlender {
         String variantPath = profile.isEmpty() ? path : ARMOR_DIR + profile + "/" + rest;
         ResourceLocation variant = new ResourceLocation(DmzBetterVisualForms.TEXTURE_NAMESPACE, variantPath);
         if (variantExists(variant)) return variant;
-        // SSJ4 (GT e Daima): o DMZ tambem nao desenha a manga; peca que a pasta nao tem perde a manga na transicao em vez de no fim
-        boolean ssj4 = FormMatcher.SSJ4_GT.equals(profile) || FormMatcher.SSJ4_DAIMA.equals(profile);
-        return ssj4 && SsjArmorConfig.FADE_SLEEVES.get() ? armless(original) : original;
+        return original;
     }
 
     private static final Map<ResourceLocation, Integer> DENSITY = new HashMap<>();

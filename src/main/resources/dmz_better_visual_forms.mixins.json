@@ -35,6 +35,7 @@
     "ChestOverPantsMixin",
     "CharacterFalseFormMixin",
     "HairFalseFormMixin",
+    "SkillsMenuHiddenFormsMixin",
     "FormTransitionChargeMixin",
     "IkariTiaraMixin"
   ],

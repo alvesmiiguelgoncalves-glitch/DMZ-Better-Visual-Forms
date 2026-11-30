@@ -39,8 +39,25 @@ public final class FormMatcher {
             return NAKED;
         }
 
-        // SSJ Falso: roupa propria da forma falsa (config da forma falsa, ou uma pasta de texturas com "false" no nome)
+        // Tiara das Joias de Controle: roupa do SSJ Restrained (entrada da forma no JSON das formas, ou uma pasta com o nome dela);
+        // sem nenhuma, vale a roupa normal da forma. Nunca a do SSJ Falso.
+        boolean tiara = false;
         if (look.hasForm()) {
+            String key = FalseForm.tiaraKey(character, stats, safe(look.formGroup()).toLowerCase(java.util.Locale.ROOT),
+                    safe(look.form()).toLowerCase(java.util.Locale.ROOT));
+            if (key != null) {
+                tiara = true;
+                int colon = key.indexOf(':');
+                String name = colon > 0 ? key.substring(colon + 1) : key;
+                FormsConfig.Entry own = colon > 0 ? FormsConfig.lookup(race, key.substring(0, colon), name) : null;
+                if (own != null) return resolve(own, look);
+                String folder = FalseForm.profileFor(name);
+                if (folder != null) return folder;
+            }
+        }
+
+        // SSJ Falso: roupa propria da forma falsa (config da forma falsa, ou uma pasta de texturas com "false" no nome)
+        if (look.hasForm() && !tiara) {
             String fake = FalseForm.clothesKey(character, stats, null, safe(look.formGroup()).toLowerCase(java.util.Locale.ROOT),
                     safe(look.form()).toLowerCase(java.util.Locale.ROOT));
             if (fake != null) {

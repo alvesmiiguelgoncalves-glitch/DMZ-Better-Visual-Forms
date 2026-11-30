@@ -121,6 +121,43 @@ public final class FalseForm {
         return key;
     }
 
+    /** A Tiara esta equipada e a forma {@code group:form} esta em {@code tiara.pairs}? Devolve "grupo:forma" da aparencia, ou null. */
+    @Nullable
+    public static String tiaraKey(Character character, @Nullable StatsData stats, String group, String form) {
+        if (stats == null || DMZSkinLayer.PREVIEW_MODE || !SsjArmorConfig.TIARA_ENABLED.get()) return null;
+        Player player = stats.getPlayer();
+        if (player == null || !player.level().isClientSide() || character.isFused() || !wearsTiara(player)) return null;
+        String tiara = pairIn(SsjArmorConfig.TIARA_PAIRS.get(), group + ":" + form);
+        return tiara == null ? null : normalize(character, tiara);
+    }
+
+    private static java.util.List<String> armorFolders;
+
+    /** Pasta de texturas em {@code textures/armor/} que combina com a forma: nome igual ao da forma, ou que contem a palavra-chave dela. */
+    @Nullable
+    public static synchronized String profileFor(String formName) {
+        if (armorFolders == null) {
+            java.util.TreeSet<String> found = new java.util.TreeSet<>();
+            try {
+                var resources = net.minecraft.client.Minecraft.getInstance().getResourceManager()
+                        .listResources("textures/armor", rl -> rl.getPath().endsWith(".png"));
+                for (var rl : resources.keySet()) {
+                    String[] parts = rl.getPath().split("/");
+                    if (parts.length >= 4) found.add(parts[2]);
+                }
+            } catch (RuntimeException ignored) {
+                // sem pastas
+            }
+            armorFolders = new java.util.ArrayList<>(found);
+        }
+        String name = formName.toLowerCase(Locale.ROOT);
+        for (String folder : armorFolders) if (folder.equalsIgnoreCase(name)) return folder;
+        String keyword = name.replace("supersaiyan", "").replace("super", "").replace("saiyan", "").replace("ssj", "");
+        if (keyword.length() < 3) return null;
+        for (String folder : armorFolders) if (folder.toLowerCase(Locale.ROOT).contains(keyword)) return folder;
+        return null;
+    }
+
     /** Tiara das Joias de Controle (capacete do Broly Z), inclusive como cosmetico. */
     public static boolean wearsTiara(Player player) {
         net.minecraft.world.item.ItemStack head = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
@@ -297,5 +334,6 @@ public final class FalseForm {
     public static synchronized void resetAuto() {
         autoProfileDone = false;
         autoProfile = null;
+        armorFolders = null;
     }
 }

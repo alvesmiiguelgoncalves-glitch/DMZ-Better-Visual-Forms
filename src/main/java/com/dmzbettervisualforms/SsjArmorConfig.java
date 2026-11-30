@@ -33,7 +33,6 @@ public final class SsjArmorConfig {
 
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.BooleanValue ENABLED;
-    public static final ForgeConfigSpec.BooleanValue FADE_SLEEVES;
     public static final ForgeConfigSpec.BooleanValue DISSOLVE_PARTICLES;
     public static final ForgeConfigSpec.IntValue DISSOLVE_PARTICLE_COUNT;
     public static final ForgeConfigSpec.EnumValue<AuraStateMode> AURA_STATE;
@@ -49,6 +48,7 @@ public final class SsjArmorConfig {
     public static final ForgeConfigSpec.DoubleValue FALSE_FORM_COMMON_BELOW;
     public static final ForgeConfigSpec.BooleanValue TIARA_ENABLED;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> TIARA_PAIRS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> HIDDEN_FORMS;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -57,10 +57,6 @@ public final class SsjArmorConfig {
         ENABLED = builder
                 .comment("Liga/desliga a troca de textura das roupas por forma.")
                 .define("enabled", true);
-
-        FADE_SLEEVES = builder
-                .comment("SSJ4 (GT e Daima): se a pasta de texturas da forma nao tiver a manga, ela some junto com a transformacao em vez de sumir de uma vez no fim.")
-                .define("fadeSleeves", true);
 
         DISSOLVE_PARTICLES = builder
                 .comment("Solta particulas de 1 a 3 pixels (cor exata, caem como folhas) da roupa enquanto ela se desfaz na transformacao.")
@@ -138,10 +134,16 @@ public final class SsjArmorConfig {
 
         TIARA_PAIRS = builder
                 .comment("Pares \"forma que muda=forma usada como aparencia\". A aparencia pode ser \"grupo:forma\" ou so o nome da forma (procura em todos os grupos).")
-                .defineListAllowEmpty("pairs", List.of("ssgrades:supersaiyan=restrainedsupersaiyan", "ssgrades:supersaiyanmastered=restrainedsupersaiyan"),
+                .defineListAllowEmpty("pairs", List.of("ssgrades:supersaiyan=restrainedsupersaiyan", "supersaiyan:supersaiyanmastered=restrainedsupersaiyan"),
                         o -> o instanceof String);
 
         builder.pop();
+
+        HIDDEN_FORMS = builder
+                .comment("Formas que NAO aparecem na arvore de formas do menu de habilidades (servem so de molde visual).",
+                        "Cada item e \"grupo:forma\" ou so o nome da forma.")
+                .defineListAllowEmpty("hiddenFromSkillsMenu", List.of("restrainedsupersaiyan"), o -> o instanceof String);
+
         SPEC = builder.build();
     }
 

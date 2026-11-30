@@ -260,3 +260,12 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 - **SSJ Falso mais raro:** agora é uma referência escondida. A chance é de no máximo 8% (`falseForm.maxChancePercent`) logo depois dos 5% de maestria, e cai até 0% aos 40%.
 - **Transição do SSJ Falso:** aura, olhos, tint da pele, cauda e sobrancelha também acompanham a carga da transformação (antes só mudavam o cabelo e a roupa).
 - **Tiara das Joias de Controle:** a aparência do `restrainedsupersaiyan` (menos o tamanho do modelo) vai para o SSJ e o SSJ Mastered; o Ikari deixa de receber a do DMZ. Config em `tiara.enabled` e `tiara.pairs` (`"forma=aparência"`, a aparência pode ser `grupo:forma` ou só o nome).
+
+## 2.14.0
+
+- **Roupa da Tiara:** com a Tiara equipada, a roupa do SSJ/SSJ Dominado vira a do SSJ Restrained: a entrada da forma `restrainedsupersaiyan` em `dmz_better_visual_forms-forms.json` ou, sem ela, uma pasta de `textures/armor/` com o nome da forma ou que contenha "restrained" (ex.: `restrainedssj`). Sem nenhuma pasta, vale a roupa normal da forma. A roupa do SSJ Falso nunca é usada com a Tiara.
+- **Removido** `fadeSleeves` (o "sumir da manga" do SSJ4 na transição).
+
+## 2.14.1
+
+- `hiddenFromSkillsMenu` (padrão `["restrainedsupersaiyan"]`): formas que não aparecem na árvore de formas do menu de habilidades. Cada item é `"grupo:forma"` ou só o nome da forma.
