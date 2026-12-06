@@ -37,6 +37,7 @@ public final class SsjArmorConfig {
     public static final ForgeConfigSpec.IntValue DISSOLVE_PARTICLE_COUNT;
     public static final ForgeConfigSpec.EnumValue<AuraStateMode> AURA_STATE;
     public static final ForgeConfigSpec.IntValue AURA_TEMP_SECONDS;
+    public static final ForgeConfigSpec.IntValue AURA_KEY_OFF_MODE_SECONDS;
     public static final ForgeConfigSpec.EnumValue<RayMode> RAYS;
     public static final ForgeConfigSpec.IntValue RAYS_TEMP_SECONDS;
     public static final ForgeConfigSpec.BooleanValue OOZARU_TEAR_CLOTHES;
@@ -75,6 +76,11 @@ public final class SsjArmorConfig {
         AURA_TEMP_SECONDS = builder
                 .comment("Quanto tempo (segundos) a aura fica no modo TEMPORARY.")
                 .defineInRange("auraStateSeconds", 10, 1, 120);
+
+        AURA_KEY_OFF_MODE_SECONDS = builder
+                .comment("Tecla da aura (Controles): quanto tempo (segundos) a aura fica ao apertar a tecla com o Estado de Aura em DISABLED.",
+                        "Em TEMPORARY vale auraStateSeconds; em ALWAYS a tecla liga/desliga a aura permanente (a mesma da roda de utilidades).")
+                .defineInRange("auraKeyDisabledSeconds", 5, 1, 120);
 
         RAYS = builder
                 .comment("Raios das transformacoes.",

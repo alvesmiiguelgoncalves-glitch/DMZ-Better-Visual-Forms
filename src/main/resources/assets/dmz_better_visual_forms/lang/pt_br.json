@@ -17,5 +17,11 @@
   "gui.dragonminez.config.bvf.aura.always": "Sempre Ativo",
   "gui.dragonminez.config.bvf.rays.off": "Desativado",
   "gui.dragonminez.config.bvf.rays.reduced": "Reduzido",
-  "gui.dragonminez.config.bvf.rays.always": "Sempre Ativo"
+  "gui.dragonminez.config.bvf.rays.always": "Sempre Ativo",
+  "key.dmz_better_visual_forms.aura_key": "Ligar/desligar a aura",
+  "message.dmz_better_visual_forms.aura_key_on": "Aura ligada",
+  "message.dmz_better_visual_forms.aura_key_off": "Aura desligada",
+  "gui.dmz_better_visual_forms.fur.red": "Pelagem: Vermelha",
+  "gui.dmz_better_visual_forms.fur.hair": "Pelagem: Cor do cabelo",
+  "gui.dmz_better_visual_forms.fur.level": "Brilho: %s"
 }

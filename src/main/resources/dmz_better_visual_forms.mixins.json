@@ -36,6 +36,7 @@
     "CharacterFalseFormMixin",
     "HairFalseFormMixin",
     "SkillsMenuHiddenFormsMixin",
+    "Ssj4FurMixin",
     "FormTransitionChargeMixin",
     "IkariTiaraMixin"
   ],

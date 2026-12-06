@@ -248,7 +248,7 @@ public final class ArmorBlender {
                 for (int x = 0; x < width; x++) {
                     int a = from.getPixelRGBA(x * fromWidth / width, y * fromHeight / height);
                     int b = to.getPixelRGBA(x, y);
-                    output.setPixelRGBA(x, y, mix(a, b, t, threshold(x, y * 64 / height), hem(x * 64 / width, y * 64 / height)));
+                    output.setPixelRGBA(x, y, mix(a, b, t, threshold(x, y * 64 / height)));
                 }
             }
 
@@ -285,15 +285,13 @@ public final class ArmorBlender {
      * progresso. O mesmo ponto usa sempre o mesmo limiar, entao ida e volta sao a mesma animacao
      * ao contrario. Pixels que existem nas duas roupas misturam a cor normalmente.</p>
      */
-    private static int mix(int a, int b, float t, float threshold, boolean hem) {
+    private static int mix(int a, int b, float t, float threshold) {
         int alphaA = (a >>> 24) & 0xFF;
         int alphaB = (b >>> 24) & 0xFF;
 
         if (alphaA == 0 && alphaB == 0) return 0;
-        // Punho do braco (munhequeira): como a posicao dos pixels pode mudar de uma roupa para a outra, ela nao some e
-        // reaparece: a antiga fica ate o fim e a nova ja aparece no comeco.
-        if (alphaB == 0) return (hem || threshold >= t) ? a : 0;   // so na roupa antiga: some quando t passa do limiar
-        if (alphaA == 0) return (hem || threshold < t) ? b : 0;    // so na roupa da forma: aparece quando t passa do limiar
+        if (alphaB == 0) return threshold >= t ? a : 0;   // so na roupa antiga: some quando t passa do limiar
+        if (alphaA == 0) return threshold < t ? b : 0;    // so na roupa da forma: aparece quando t passa do limiar
 
         float weightA = alphaA * (1.0f - t);
         float weightB = alphaB * t;
@@ -313,13 +311,10 @@ public final class ArmorBlender {
     static float threshold(int x, int y) {
         float noise = noise(x, y);
         if (y < 16) return noise;
+        // munhequeira (4 linhas de baixo dos bracos): so o ruido, para nao ser sempre a ultima a sumir
+        if ((y & 15) >= 12 && insideArm(x, y)) return noise;
         float s = Math.max(0.0f, Math.min(1.0f, ((y & 15) - 4) / 11.0f));
         return Math.min(1.0f, 0.78f * s + 0.22f * noise);
-    }
-
-    /** Punho do braco (4 linhas de baixo dos bracos): so ali, a munhequeira nao some e reaparece. A camisa nao entra. */
-    static boolean hem(int x, int y) {
-        return y >= 16 && (y & 15) >= 12 && insideArm(x, y);
     }
 
     /** Ruido fixo (0..1) por pixel, espalhado de forma irregular. */

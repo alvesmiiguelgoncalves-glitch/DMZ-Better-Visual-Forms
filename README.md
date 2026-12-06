@@ -269,3 +269,17 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 ## 2.14.1
 
 - `hiddenFromSkillsMenu` (padrão `["restrainedsupersaiyan"]`): formas que não aparecem na árvore de formas do menu de habilidades. Cada item é `"grupo:forma"` ou só o nome da forma.
+
+## 2.14.2
+
+- A munhequeira (4 linhas de baixo dos braços) deixou de ser tratada à parte na transição: agora se dissolve como o resto da roupa.
+
+## 2.14.3
+
+- A roupa da Tiara (Restrained) deixou de vencer a do Kaioken: ordem agora é combinação forma+stack > stack > Tiara > forma.
+
+## 2.15.0
+
+- **Pelagem do SSJ4 (Customização, aba Cabelo, com o SSJ4 na prévia):** botões ao lado do painel esquerdo. "Pelagem: Vermelha" ou "Cor do cabelo", e brilho de −3 a +3 (mais escura / mais clara). Não há escolha livre de cor. Vale só para o jogador e o mundo atuais e para o SSJ4 de todos os modelos; a sombra da pelagem acompanha.
+- **Tecla da aura** (Controles, padrão `Y`): com aura aparecendo (permanente, do Estado de Aura ou de uma tecla anterior) ela some até a próxima transformação. Sem aura: `ALWAYS` liga a aura permanente (a mesma da roda de utilidades, precisa do Controle de Ki), `TEMPORARY` mostra por `auraStateSeconds` (10 s) e `DISABLED` por `auraKeyDisabledSeconds` (5 s). Enquanto carrega ki a tecla não faz nada.
+- **Munhequeira:** as 4 linhas de baixo dos braços deixaram de ter a altura como critério na transição; agora somem espalhadas, como o resto, e não todas no final.

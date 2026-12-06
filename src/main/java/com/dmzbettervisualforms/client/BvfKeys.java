@@ -34,6 +34,9 @@ public final class BvfKeys {
     /** Sem tecla por padrao: o jogador escolhe em Controles. */
     public static final KeyMapping REVERT_BASE = key("revert_base", InputConstants.UNKNOWN.getValue());
 
+    /** Liga/desliga a aura (ver {@link VisualEvents#pressAuraKey}). */
+    public static final KeyMapping AURA_KEY = key("aura_key", GLFW.GLFW_KEY_Y);
+
     private BvfKeys() {
     }
 
@@ -53,6 +56,7 @@ public final class BvfKeys {
             event.register(TOGGLE_OUTLINES);
             event.register(TOGGLE_TAIL);
             event.register(REVERT_BASE);
+            event.register(AURA_KEY);
         }
     }
 
@@ -84,6 +88,7 @@ public final class BvfKeys {
             }
             while (TOGGLE_TAIL.consumeClick()) toggleTail(mc);
             while (REVERT_BASE.consumeClick()) revertToBase(mc);
+            while (AURA_KEY.consumeClick()) VisualEvents.pressAuraKey(mc);
         }
 
         /** Volta direto a forma base e tira o stack (mesma acao do clique direito no Descend do DMZ). */

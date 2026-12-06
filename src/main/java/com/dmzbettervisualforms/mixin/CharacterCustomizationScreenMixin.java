@@ -10,6 +10,7 @@ import com.dragonminez.common.config.ConfigManager;
 import com.dragonminez.common.config.FormConfig;
 import com.dragonminez.common.stats.character.Character;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -63,6 +64,42 @@ public abstract class CharacterCustomizationScreenMixin extends Screen {
         TexturedTextButton hair = colorButtons.get("hairColor");
         if (hair != null) hair.setX(BVF$LEFT_X + 46);
         addRenderableWidget(createColorButton(BVF$LEFT_X + 74, top + 10, "bvf:hairTint"));
+        bvf$furControls(top);
+    }
+
+    /** Pelagem do SSJ4: so "vermelha" ou "cor do cabelo" e brilho -3..+3, ao lado do painel esquerdo. */
+    private void bvf$furControls(int top) {
+        int x = BVF$LEFT_X + BVF$LEFT_W + 8;
+        int w = 120;
+        Button[] level = new Button[1];
+        Button mode = Button.builder(bvf$furModeText(), b -> {
+            PlayerVisuals.set(PlayerVisuals.KEY_FUR_MODE, PlayerVisuals.furFromHair() ? "red" : "hair");
+            b.setMessage(bvf$furModeText());
+        }).bounds(x, top + 10, w, 20).build();
+        level[0] = Button.builder(bvf$furLevelText(), b -> {
+        }).bounds(x + 22, top + 34, w - 44, 20).build();
+        level[0].active = false;
+        Button less = Button.builder(Component.literal("-"), b -> {
+            PlayerVisuals.set(PlayerVisuals.KEY_FUR_LEVEL, String.valueOf(Math.max(-PlayerVisuals.FUR_MAX_LEVEL, PlayerVisuals.furLevel() - 1)));
+            level[0].setMessage(bvf$furLevelText());
+        }).bounds(x, top + 34, 20, 20).build();
+        Button more = Button.builder(Component.literal("+"), b -> {
+            PlayerVisuals.set(PlayerVisuals.KEY_FUR_LEVEL, String.valueOf(Math.min(PlayerVisuals.FUR_MAX_LEVEL, PlayerVisuals.furLevel() + 1)));
+            level[0].setMessage(bvf$furLevelText());
+        }).bounds(x + w - 20, top + 34, 20, 20).build();
+        addRenderableWidget(mode);
+        addRenderableWidget(level[0]);
+        addRenderableWidget(less);
+        addRenderableWidget(more);
+    }
+
+    private static Component bvf$furModeText() {
+        return Component.translatable(PlayerVisuals.furFromHair() ? "gui.dmz_better_visual_forms.fur.hair" : "gui.dmz_better_visual_forms.fur.red");
+    }
+
+    private static Component bvf$furLevelText() {
+        int level = PlayerVisuals.furLevel();
+        return Component.translatable("gui.dmz_better_visual_forms.fur.level", (level > 0 ? "+" : "") + level);
     }
 
     // ---- Olhos -----------------------------------------------------------------------------------------------------

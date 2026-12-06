@@ -205,12 +205,12 @@ public final class DissolveParticles {
                 int py = y * 64 / h;
                 float[] position = PixelMapper.map(px, py);
                 if (position == null) continue;   // fora das pecas conhecidas (camada de fora etc.)
-                if (region == 0 && (position[1] < 12.0f || ArmorBlender.hem(px, py))) continue;   // camisa: tronco e bracos, sem o punho
+                if (region == 0 && position[1] < 12.0f) continue;                                 // camisa: tronco e bracos
                 if (region == 1 && position[1] >= 6.0f) continue;                                 // botas: so a parte de baixo das pernas
 
                 // mesmo criterio da mistura: pixel so da roupa antiga some no primeiro passo k com k/STEPS > limiar
                 float threshold = ArmorBlender.threshold(x, py);
-                int step = (ArmorBlender.hem(px, py) || threshold >= 1.0f)
+                int step = threshold >= 1.0f
                         ? ArmorBlender.STEPS
                         : Math.min(ArmorBlender.STEPS, (int) Math.floor(threshold * ArmorBlender.STEPS) + 1);
                 found.add(position);

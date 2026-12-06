@@ -42,6 +42,7 @@ public final class FormMatcher {
         // Tiara das Joias de Controle: roupa do SSJ Restrained (entrada da forma no JSON das formas, ou uma pasta com o nome dela);
         // sem nenhuma, vale a roupa normal da forma. Nunca a do SSJ Falso.
         boolean tiara = false;
+        String tiaraProfile = null; // vale no lugar da roupa da forma, mas a combinacao e a stack (Kaioken) vencem
         if (look.hasForm()) {
             String key = FalseForm.tiaraKey(character, stats, safe(look.formGroup()).toLowerCase(java.util.Locale.ROOT),
                     safe(look.form()).toLowerCase(java.util.Locale.ROOT));
@@ -50,9 +51,8 @@ public final class FormMatcher {
                 int colon = key.indexOf(':');
                 String name = colon > 0 ? key.substring(colon + 1) : key;
                 FormsConfig.Entry own = colon > 0 ? FormsConfig.lookup(race, key.substring(0, colon), name) : null;
-                if (own != null) return resolve(own, look);
-                String folder = FalseForm.profileFor(name);
-                if (folder != null) return folder;
+                if (own != null) tiaraProfile = resolve(own, look);
+                else tiaraProfile = FalseForm.profileFor(name);
             }
         }
 
@@ -90,7 +90,8 @@ public final class FormMatcher {
             }
         }
 
-        // 3) forma: da lista ou SSJ4 detectado pelo modelo
+        // 3) forma: Tiara (roupa do Restrained), depois da lista ou SSJ4 detectado pelo modelo
+        if (tiaraProfile != null) return tiaraProfile;
         if (formKey != null) {
             FormsConfig.Entry listed = FormsConfig.lookupKey(formKey);
             String profile = listed != null ? resolve(listed, look) : bySsj4Model(look);

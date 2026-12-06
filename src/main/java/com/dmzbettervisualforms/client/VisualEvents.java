@@ -39,6 +39,11 @@ public final class VisualEvents {
 
     private static final Map<Integer, PlayerState> STATES = new HashMap<>();
 
+    /** Aura ligada pela tecla (so o jogador local) ate este tick do mundo. */
+    private static long manualAuraUntil;
+    /** Aura desligada pela tecla enquanto a forma/stack continuar esta (a proxima transformacao mostra a aura de novo). */
+    private static String suppressedKey;
+
     private VisualEvents() {
     }
 
@@ -98,8 +103,51 @@ public final class VisualEvents {
                     && now - state.transformTick <= SsjArmorConfig.AURA_TEMP_SECONDS.get() * 20L;
             default -> false;
         };
+        if (player == Minecraft.getInstance().player) {
+            if (suppressedKey != null && !suppressedKey.equals(key)) suppressedKey = null;
+            if (suppressedKey != null) aura = false;
+            else if (manualAuraUntil > now) aura = true;
+        }
         StatusAccess access = StatusAccess.of(stats.getStatus());
         if (access != null && access.bvf$auraOverride() != aura) access.bvf$setAuraOverride(aura);
+    }
+
+    /**
+     * Tecla da aura. Com aura aparecendo (permanente, do Estado de Aura ou de uma tecla anterior) ela some; sem aura, depende do
+     * Estado de Aura: ALWAYS liga a aura permanente (a da roda de utilidades), TEMPORARY mostra por auraStateSeconds e DISABLED por
+     * auraKeyDisabledSeconds.
+     */
+    public static void pressAuraKey(Minecraft mc) {
+        if (mc.player == null || mc.level == null) return;
+        StatsData stats = StatsProvider.get(StatsCapability.INSTANCE, mc.player).orElse(null);
+        if (stats == null || stats.getCharacter() == null) return;
+        long now = mc.level.getGameTime();
+        var status = stats.getStatus();
+        StatusAccess access = StatusAccess.of(status);
+        boolean override = access != null && access.bvf$auraOverride();
+        boolean permanent = status.isPermanentAura();
+        boolean manual = manualAuraUntil > now;
+
+        if (permanent || override || manual) {
+            if (permanent) {
+                com.dragonminez.common.network.NetworkHandler.sendToServer(
+                        new com.dragonminez.common.network.C2S.ExecuteActionC2S(com.dragonminez.common.network.C2S.ExecuteActionC2S.ActionType.TOGGLE_AURA));
+            }
+            manualAuraUntil = 0;
+            PlayerState state = STATES.get(mc.player.getId());
+            suppressedKey = state == null ? "" : state.key;
+            mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.dmz_better_visual_forms.aura_key_off"), true);
+            return;
+        }
+        if (status.isChargingKi()) return; // carregando ki: a aura e do proprio carregamento
+        suppressedKey = null;
+        switch (SsjArmorConfig.AURA_STATE.get()) {
+            case ALWAYS -> com.dragonminez.common.network.NetworkHandler.sendToServer(
+                    new com.dragonminez.common.network.C2S.ExecuteActionC2S(com.dragonminez.common.network.C2S.ExecuteActionC2S.ActionType.TOGGLE_AURA));
+            case TEMPORARY -> manualAuraUntil = now + SsjArmorConfig.AURA_TEMP_SECONDS.get() * 20L;
+            default -> manualAuraUntil = now + SsjArmorConfig.AURA_KEY_OFF_MODE_SECONDS.get() * 20L;
+        }
+        mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.dmz_better_visual_forms.aura_key_on"), true);
     }
 
     private static String nz(String value) {

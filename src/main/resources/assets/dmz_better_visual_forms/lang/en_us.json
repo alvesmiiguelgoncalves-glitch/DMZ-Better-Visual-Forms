@@ -17,5 +17,11 @@
   "gui.dragonminez.config.bvf.aura.always": "Always On",
   "gui.dragonminez.config.bvf.rays.off": "Disabled",
   "gui.dragonminez.config.bvf.rays.reduced": "Reduced",
-  "gui.dragonminez.config.bvf.rays.always": "Always On"
+  "gui.dragonminez.config.bvf.rays.always": "Always On",
+  "key.dmz_better_visual_forms.aura_key": "Toggle aura",
+  "message.dmz_better_visual_forms.aura_key_on": "Aura on",
+  "message.dmz_better_visual_forms.aura_key_off": "Aura off",
+  "gui.dmz_better_visual_forms.fur.red": "Fur: Red",
+  "gui.dmz_better_visual_forms.fur.hair": "Fur: Hair color",
+  "gui.dmz_better_visual_forms.fur.level": "Brightness: %s"
 }
