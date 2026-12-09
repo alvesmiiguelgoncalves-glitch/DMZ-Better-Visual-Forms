@@ -37,6 +37,7 @@
     "HairFalseFormMixin",
     "SkillsMenuHiddenFormsMixin",
     "Ssj4FurMixin",
+    "ChargeAuraColorMixin",
     "FormTransitionChargeMixin",
     "IkariTiaraMixin"
   ],

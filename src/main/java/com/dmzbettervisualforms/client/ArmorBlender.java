@@ -33,12 +33,13 @@ import java.util.Set;
 public final class ArmorBlender {
 
     public static final int STEPS = 12;
-    private static final int MAX_BLENDS = 1024;
+    private static final int MAX_BLENDS = 2048;
     private static final String DMZ_NAMESPACE = "dragonminez";
     private static final String ARMOR_DIR = "textures/armor/";
 
     private static final Map<ResourceLocation, Boolean> VARIANT_EXISTS = new HashMap<>();
-    private static final Map<String, ResourceLocation> BLENDS = new HashMap<>();
+    private static final Map<String, ResourceLocation> BLENDS = new java.util.LinkedHashMap<>(256, 0.75f, true);
+    private static boolean loggedFallback;
     private static final Set<ResourceLocation> DYNAMIC_TEXTURES = new HashSet<>();
     private static final Set<String> FAILED = new HashSet<>();
     private static final Map<ResourceLocation, ResourceLocation> ARMLESS = new HashMap<>();
@@ -219,7 +220,13 @@ public final class ArmorBlender {
         if (cached != null) return cached;
 
         ResourceLocation result;
-        if (BLENDS.size() >= MAX_BLENDS || FAILED.contains(key) || !RenderSystem.isOnRenderThread()) {
+        if (BLENDS.size() >= MAX_BLENDS) evictOldBlends();
+        if (FAILED.contains(key) || !RenderSystem.isOnRenderThread()) {
+            if (!loggedFallback) {
+                loggedFallback = true;
+                DmzBetterVisualForms.LOGGER.warn("[dmz_better_visual_forms] troca direta de roupa ({}) para {}.",
+                        FAILED.contains(key) ? "a geracao desta transicao falhou antes" : "fora da thread de render", key);
+            }
             result = hardSwitch(original, variant, step);
             // Nao guarda: se foi so falta de thread/limite, tenta de novo depois.
             return result;
@@ -228,6 +235,17 @@ public final class ArmorBlender {
         result = createBlend(original, variant, step, key);
         BLENDS.put(key, result);
         return result;
+    }
+
+    /** Cache cheio: libera as transicoes menos usadas em vez de trocar tudo "no seco" para sempre. */
+    private static void evictOldBlends() {
+        TextureManager textures = Minecraft.getInstance().getTextureManager();
+        java.util.Iterator<Map.Entry<String, ResourceLocation>> it = BLENDS.entrySet().iterator();
+        for (int i = 0; i < 128 && it.hasNext(); i++) {
+            ResourceLocation location = it.next().getValue();
+            it.remove();
+            if (DYNAMIC_TEXTURES.remove(location)) textures.release(location);
+        }
     }
 
     private static ResourceLocation hardSwitch(ResourceLocation original, ResourceLocation variant, int step) {

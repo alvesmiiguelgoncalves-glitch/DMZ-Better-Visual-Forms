@@ -23,5 +23,14 @@
   "message.dmz_better_visual_forms.aura_key_off": "Aura off",
   "gui.dmz_better_visual_forms.fur.red": "Fur: Red",
   "gui.dmz_better_visual_forms.fur.hair": "Fur: Hair color",
-  "gui.dmz_better_visual_forms.fur.level": "Brightness: %s"
+  "gui.dmz_better_visual_forms.fur.level": "Brightness: %s",
+  "gui.dragonminez.config.bvfAuraKey": "Active Aura State",
+  "gui.dragonminez.config.bvfAuraCharge": "Aura While Charging Attacks",
+  "gui.dragonminez.config.bvfKeyHints": "Shortcut Captions",
+  "gui.dragonminez.config.bvf.auraKey.s2": "2 seconds",
+  "gui.dragonminez.config.bvf.auraKey.s5": "5 seconds",
+  "gui.dragonminez.config.bvf.auraKey.s10": "10 seconds",
+  "gui.dragonminez.config.bvf.auraKey.always": "Always On",
+  "gui.dragonminez.config.bvf.toggle.on": "Enabled",
+  "gui.dragonminez.config.bvf.toggle.off": "Disabled"
 }

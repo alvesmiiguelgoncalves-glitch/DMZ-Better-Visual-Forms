@@ -39,8 +39,10 @@ public final class VisualEvents {
 
     private static final Map<Integer, PlayerState> STATES = new HashMap<>();
 
-    /** Aura ligada pela tecla (so o jogador local) ate este tick do mundo. */
+    /** Aura ligada pela tecla (so o jogador local) ate este tick do mundo (Long.MAX_VALUE = ate apertar de novo). */
     private static long manualAuraUntil;
+    /** A tecla ligou a aura permanente da roda de utilidades (e por isso precisa desligar a mesma ao apertar de novo). */
+    private static boolean keySetPermanent;
     /** Aura desligada pela tecla enquanto a forma/stack continuar esta (a proxima transformacao mostra a aura de novo). */
     private static String suppressedKey;
 
@@ -108,14 +110,26 @@ public final class VisualEvents {
             if (suppressedKey != null) aura = false;
             else if (manualAuraUntil > now) aura = true;
         }
+        if (SsjArmorConfig.AURA_ON_CHARGE.get() && chargingKiAttack(stats) != null) aura = true;
         StatusAccess access = StatusAccess.of(stats.getStatus());
         if (access != null && access.bvf$auraOverride() != aura) access.bvf$setAuraOverride(aura);
     }
 
+    /** O ataque de Ki que este jogador esta segurando (carregando) agora, ou null. Lancando ou outras tecnicas nao contam. */
+    public static com.dragonminez.common.stats.techniques.KiAttackData chargingKiAttack(StatsData stats) {
+        try {
+            var techniques = stats.getTechniques();
+            if (techniques == null || !techniques.isTechniqueCharging() || !techniques.isChargeHolding()) return null;
+            var data = techniques.getUnlockedTechniques().get(techniques.getChargingTechniqueId());
+            return data instanceof com.dragonminez.common.stats.techniques.KiAttackData ki ? ki : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     /**
-     * Tecla da aura. Com aura aparecendo (permanente, do Estado de Aura ou de uma tecla anterior) ela some; sem aura, depende do
-     * Estado de Aura: ALWAYS liga a aura permanente (a da roda de utilidades), TEMPORARY mostra por auraStateSeconds e DISABLED por
-     * auraKeyDisabledSeconds.
+     * Tecla da aura: um aperto liga (pelo tempo de auraKeyDuration, ou ate apertar de novo) e outro desliga.
+     * Com aura aparecendo por qualquer motivo (tecla, aura permanente, Estado de Aura ao Transformar) o aperto a desliga.
      */
     public static void pressAuraKey(Minecraft mc) {
         if (mc.player == null || mc.level == null) return;
@@ -125,29 +139,36 @@ public final class VisualEvents {
         var status = stats.getStatus();
         StatusAccess access = StatusAccess.of(status);
         boolean override = access != null && access.bvf$auraOverride();
-        boolean permanent = status.isPermanentAura();
         boolean manual = manualAuraUntil > now;
 
-        if (permanent || override || manual) {
-            if (permanent) {
-                com.dragonminez.common.network.NetworkHandler.sendToServer(
-                        new com.dragonminez.common.network.C2S.ExecuteActionC2S(com.dragonminez.common.network.C2S.ExecuteActionC2S.ActionType.TOGGLE_AURA));
-            }
+        if (manual || keySetPermanent || status.isPermanentAura() || override) {
+            if (keySetPermanent || status.isPermanentAura()) sendToggleAura();
+            keySetPermanent = false;
             manualAuraUntil = 0;
             PlayerState state = STATES.get(mc.player.getId());
             suppressedKey = state == null ? "" : state.key;
-            mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.dmz_better_visual_forms.aura_key_off"), true);
+            BvfKeys.hint(mc, "message.dmz_better_visual_forms.aura_key_off");
             return;
         }
         if (status.isChargingKi()) return; // carregando ki: a aura e do proprio carregamento
         suppressedKey = null;
-        switch (SsjArmorConfig.AURA_STATE.get()) {
-            case ALWAYS -> com.dragonminez.common.network.NetworkHandler.sendToServer(
-                    new com.dragonminez.common.network.C2S.ExecuteActionC2S(com.dragonminez.common.network.C2S.ExecuteActionC2S.ActionType.TOGGLE_AURA));
-            case TEMPORARY -> manualAuraUntil = now + SsjArmorConfig.AURA_TEMP_SECONDS.get() * 20L;
-            default -> manualAuraUntil = now + SsjArmorConfig.AURA_KEY_OFF_MODE_SECONDS.get() * 20L;
+        SsjArmorConfig.AuraKeyDuration duration = SsjArmorConfig.AURA_KEY_DURATION.get();
+        if (duration == SsjArmorConfig.AuraKeyDuration.ALWAYS) {
+            if (stats.getSkills().hasSkill("kicontrol")) {
+                sendToggleAura();
+                keySetPermanent = true;
+            } else {
+                manualAuraUntil = Long.MAX_VALUE; // sem a habilidade, a aura fica so no visual
+            }
+        } else {
+            manualAuraUntil = now + duration.seconds * 20L;
         }
-        mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.dmz_better_visual_forms.aura_key_on"), true);
+        BvfKeys.hint(mc, "message.dmz_better_visual_forms.aura_key_on");
+    }
+
+    private static void sendToggleAura() {
+        com.dragonminez.common.network.NetworkHandler.sendToServer(
+                new com.dragonminez.common.network.C2S.ExecuteActionC2S(com.dragonminez.common.network.C2S.ExecuteActionC2S.ActionType.TOGGLE_AURA));
     }
 
     private static String nz(String value) {

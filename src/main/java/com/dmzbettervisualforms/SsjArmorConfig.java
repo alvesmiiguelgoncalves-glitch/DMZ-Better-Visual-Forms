@@ -12,6 +12,17 @@ import java.util.List;
 public final class SsjArmorConfig {
 
     /** Estado de Aura ao Transformar. */
+    /** Quanto tempo a aura fica ligada pela tecla da aura. */
+    public enum AuraKeyDuration {
+        SECONDS_2(2), SECONDS_5(5), SECONDS_10(10), ALWAYS(0);
+
+        public final int seconds;
+
+        AuraKeyDuration(int seconds) {
+            this.seconds = seconds;
+        }
+    }
+
     public enum AuraStateMode {
         DISABLED, TEMPORARY, ALWAYS;
 
@@ -37,7 +48,10 @@ public final class SsjArmorConfig {
     public static final ForgeConfigSpec.IntValue DISSOLVE_PARTICLE_COUNT;
     public static final ForgeConfigSpec.EnumValue<AuraStateMode> AURA_STATE;
     public static final ForgeConfigSpec.IntValue AURA_TEMP_SECONDS;
-    public static final ForgeConfigSpec.IntValue AURA_KEY_OFF_MODE_SECONDS;
+    public static final ForgeConfigSpec.EnumValue<AuraKeyDuration> AURA_KEY_DURATION;
+    public static final ForgeConfigSpec.BooleanValue AURA_ON_CHARGE;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> AURA_CHARGE_COLORED;
+    public static final ForgeConfigSpec.BooleanValue KEY_HINTS;
     public static final ForgeConfigSpec.EnumValue<RayMode> RAYS;
     public static final ForgeConfigSpec.IntValue RAYS_TEMP_SECONDS;
     public static final ForgeConfigSpec.BooleanValue OOZARU_TEAR_CLOTHES;
@@ -77,10 +91,24 @@ public final class SsjArmorConfig {
                 .comment("Quanto tempo (segundos) a aura fica no modo TEMPORARY.")
                 .defineInRange("auraStateSeconds", 10, 1, 120);
 
-        AURA_KEY_OFF_MODE_SECONDS = builder
-                .comment("Tecla da aura (Controles): quanto tempo (segundos) a aura fica ao apertar a tecla com o Estado de Aura em DISABLED.",
-                        "Em TEMPORARY vale auraStateSeconds; em ALWAYS a tecla liga/desliga a aura permanente (a mesma da roda de utilidades).")
-                .defineInRange("auraKeyDisabledSeconds", 5, 1, 120);
+        AURA_KEY_DURATION = builder
+                .comment("Estado de Aura Ativa: quanto tempo a aura fica ligada ao apertar a tecla da aura (Controles).",
+                        "SECONDS_2, SECONDS_5, SECONDS_10 ou ALWAYS (ate apertar de novo; liga a aura permanente da roda de utilidades).",
+                        "Apertar de novo com a aura ligada a desliga.")
+                .defineEnum("auraKeyDuration", AuraKeyDuration.SECONDS_5);
+
+        AURA_ON_CHARGE = builder
+                .comment("Aura ao Carregar Ataques: a aura liga sozinha enquanto voce segura um ataque de Ki e para quando ele e lancado.")
+                .define("auraOnChargeAttacks", false);
+
+        AURA_CHARGE_COLORED = builder
+                .comment("Ataques (id da tecnica) cuja cor substitui a cor da aura principal enquanto carregam, com auraOnChargeAttacks ligado.",
+                        "A aura secundaria do Kaioken nao muda.")
+                .defineListAllowEmpty("auraOnChargeColored", List.of("galick_gun"), o -> o instanceof String);
+
+        KEY_HINTS = builder
+                .comment("Legendas em Atalhos: mostra uma mensagem na tela quando voce usa os atalhos deste mod.")
+                .define("keyHints", true);
 
         RAYS = builder
                 .comment("Raios das transformacoes.",

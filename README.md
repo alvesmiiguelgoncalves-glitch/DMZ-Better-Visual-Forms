@@ -283,3 +283,10 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 - **Pelagem do SSJ4 (Customização, aba Cabelo, com o SSJ4 na prévia):** botões ao lado do painel esquerdo. "Pelagem: Vermelha" ou "Cor do cabelo", e brilho de −3 a +3 (mais escura / mais clara). Não há escolha livre de cor. Vale só para o jogador e o mundo atuais e para o SSJ4 de todos os modelos; a sombra da pelagem acompanha.
 - **Tecla da aura** (Controles, padrão `Y`): com aura aparecendo (permanente, do Estado de Aura ou de uma tecla anterior) ela some até a próxima transformação. Sem aura: `ALWAYS` liga a aura permanente (a mesma da roda de utilidades, precisa do Controle de Ki), `TEMPORARY` mostra por `auraStateSeconds` (10 s) e `DISABLED` por `auraKeyDisabledSeconds` (5 s). Enquanto carrega ki a tecla não faz nada.
 - **Munhequeira:** as 4 linhas de baixo dos braços deixaram de ter a altura como critério na transição; agora somem espalhadas, como o resto, e não todas no final.
+
+## 2.16.0
+
+- **Tecla da aura (`Y`):** um aperto liga, outro desliga (também desliga a aura vinda do Estado de Aura ao Transformar). Quanto tempo fica ligada: **Estado de Aura Ativa** (menu Visuais ou `auraKeyDuration`): 2 s, 5 s, 10 s ou Sempre Ativo (aura permanente da roda de utilidades). Não depende mais de "Estado de Aura ao Transformar".
+- **Aura ao Carregar Ataques** (`auraOnChargeAttacks`): a aura liga sozinha enquanto você segura um ataque de Ki e para quando ele é lançado. Com a opção ligada, a aura principal usa a cor do ataque nos ids de `auraOnChargeColored` (padrão: `galick_gun`, roxo); a aura secundária do Kaioken não muda.
+- **Legendas em Atalhos** (`keyHints`): liga/desliga as mensagens dos atalhos deste mod.
+- **Troca de roupa:** o cache de transições agora descarta as mais antigas em vez de passar para a troca direta, e o motivo de uma troca direta vai para o log (`troca direta de roupa`).

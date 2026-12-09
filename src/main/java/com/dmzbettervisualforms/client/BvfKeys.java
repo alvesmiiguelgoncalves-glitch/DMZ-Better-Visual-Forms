@@ -37,6 +37,12 @@ public final class BvfKeys {
     /** Liga/desliga a aura (ver {@link VisualEvents#pressAuraKey}). */
     public static final KeyMapping AURA_KEY = key("aura_key", GLFW.GLFW_KEY_Y);
 
+    /** Legenda de um atalho (so se "Legendas em Atalhos" estiver ligado). */
+    public static void hint(Minecraft mc, String translationKey) {
+        if (mc.player == null || !com.dmzbettervisualforms.SsjArmorConfig.KEY_HINTS.get()) return;
+        mc.player.displayClientMessage(Component.translatable(translationKey), true);
+    }
+
     private BvfKeys() {
     }
 
@@ -108,7 +114,7 @@ public final class BvfKeys {
             if (!tailRace) return;
             // forma que forca a cauda (forceLooseTail / forceTiedTail): o atalho nao mexe
             if (FormOptions.tailOverride(mc.player) != null) {
-                mc.player.displayClientMessage(Component.translatable("message.dmz_better_visual_forms.tail_forced"), true);
+                hint(mc, "message.dmz_better_visual_forms.tail_forced");
                 return;
             }
             boolean wasOut = stats.getStatus().isTailVisible();
@@ -117,6 +123,7 @@ public final class BvfKeys {
         }
 
         private static void message(Minecraft mc, String key, boolean on) {
+            if (!com.dmzbettervisualforms.SsjArmorConfig.KEY_HINTS.get()) return;
             mc.player.displayClientMessage(Component.translatable(key, Component.translatable(
                     on ? "message.dmz_better_visual_forms.on" : "message.dmz_better_visual_forms.off")), true);
         }

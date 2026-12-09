@@ -17,6 +17,9 @@ public final class ConfigMenuHook {
 
     public static final String KEY_AURA = "config.bvfAuraState";
     public static final String KEY_RAYS = "config.bvfRays";
+    public static final String KEY_AURA_KEY = "config.bvfAuraKey";
+    public static final String KEY_AURA_CHARGE = "config.bvfAuraCharge";
+    public static final String KEY_HINTS = "config.bvfKeyHints";
 
     private static boolean failedOnce;
 
@@ -46,6 +49,22 @@ public final class ConfigMenuHook {
             };
             number.invoke(screen, visuals, KEY_AURA, typeInt, (float) SsjArmorConfig.AURA_STATE.get().ordinal(), 0.0f, 2.0f, auraSetter);
             number.invoke(screen, visuals, KEY_RAYS, typeInt, (float) SsjArmorConfig.RAYS.get().ordinal(), 0.0f, 2.0f, raysSetter);
+
+            Consumer<Float> keySetter = v -> {
+                SsjArmorConfig.AURA_KEY_DURATION.set(SsjArmorConfig.AuraKeyDuration.values()[clamp(v, 3)]);
+                SsjArmorConfig.save();
+            };
+            Consumer<Float> chargeSetter = v -> {
+                SsjArmorConfig.AURA_ON_CHARGE.set(clamp(v, 1) == 1);
+                SsjArmorConfig.save();
+            };
+            Consumer<Float> hintsSetter = v -> {
+                SsjArmorConfig.KEY_HINTS.set(clamp(v, 1) == 1);
+                SsjArmorConfig.save();
+            };
+            number.invoke(screen, visuals, KEY_AURA_KEY, typeInt, (float) SsjArmorConfig.AURA_KEY_DURATION.get().ordinal(), 0.0f, 3.0f, keySetter);
+            number.invoke(screen, visuals, KEY_AURA_CHARGE, typeInt, SsjArmorConfig.AURA_ON_CHARGE.get() ? 1.0f : 0.0f, 0.0f, 1.0f, chargeSetter);
+            number.invoke(screen, visuals, KEY_HINTS, typeInt, SsjArmorConfig.KEY_HINTS.get() ? 1.0f : 0.0f, 0.0f, 1.0f, hintsSetter);
         } catch (ReflectiveOperationException | RuntimeException e) {
             if (!failedOnce) {
                 failedOnce = true;
@@ -60,10 +79,18 @@ public final class ConfigMenuHook {
             Field keyField = option.getClass().getDeclaredField("key");
             keyField.setAccessible(true);
             String key = (String) keyField.get(option);
-            if (!KEY_AURA.equals(key) && !KEY_RAYS.equals(key)) return null;
+            if (!KEY_AURA.equals(key) && !KEY_RAYS.equals(key) && !KEY_AURA_KEY.equals(key)
+                    && !KEY_AURA_CHARGE.equals(key) && !KEY_HINTS.equals(key)) return null;
             Field valueField = option.getClass().getDeclaredField("value");
             valueField.setAccessible(true);
-            int value = clamp(valueField.getFloat(option), 2);
+            float raw = valueField.getFloat(option);
+            if (KEY_AURA_KEY.equals(key)) {
+                return I18n.get("gui.dragonminez.config.bvf.auraKey." + new String[]{"s2", "s5", "s10", "always"}[clamp(raw, 3)]);
+            }
+            if (KEY_AURA_CHARGE.equals(key) || KEY_HINTS.equals(key)) {
+                return I18n.get("gui.dragonminez.config.bvf.toggle." + (clamp(raw, 1) == 1 ? "on" : "off"));
+            }
+            int value = clamp(raw, 2);
             String[] names = KEY_AURA.equals(key) ? new String[]{"disabled", "temporary", "always"} : new String[]{"off", "reduced", "always"};
             return I18n.get("gui.dragonminez.config.bvf." + (KEY_AURA.equals(key) ? "aura." : "rays.") + names[value]);
         } catch (ReflectiveOperationException | RuntimeException e) {
