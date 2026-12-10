@@ -11,7 +11,7 @@
   "message.dmz_better_visual_forms.tail": "Cauda solta: %s",
   "message.dmz_better_visual_forms.tail_forced": "A forma atual controla a cauda",
   "gui.dragonminez.config.bvfAuraState": "Estado de Aura ao Transformar",
-  "gui.dragonminez.config.bvfRays": "Raios das Transformações",
+  "gui.dragonminez.config.bvfRays": "Raios em Transformações",
   "gui.dragonminez.config.bvf.aura.disabled": "Desativado",
   "gui.dragonminez.config.bvf.aura.temporary": "Temporário",
   "gui.dragonminez.config.bvf.aura.always": "Sempre Ativo",

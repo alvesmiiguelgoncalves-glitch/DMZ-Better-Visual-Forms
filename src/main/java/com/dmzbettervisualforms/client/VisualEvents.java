@@ -115,12 +115,19 @@ public final class VisualEvents {
         if (access != null && access.bvf$auraOverride() != aura) access.bvf$setAuraOverride(aura);
     }
 
-    /** O ataque de Ki que este jogador esta segurando (carregando) agora, ou null. Lancando ou outras tecnicas nao contam. */
+    /**
+     * O ataque de Ki que este jogador esta carregando agora, ou null.
+     * No cliente o DMZ so sincroniza "carregando" (nao o id nem se esta segurando), entao usa o ataque selecionado,
+     * como o proprio HUD de carga faz. Ao lancar, "carregando" volta a falso e a aura para.
+     */
     public static com.dragonminez.common.stats.techniques.KiAttackData chargingKiAttack(StatsData stats) {
         try {
             var techniques = stats.getTechniques();
-            if (techniques == null || !techniques.isTechniqueCharging() || !techniques.isChargeHolding()) return null;
-            var data = techniques.getUnlockedTechniques().get(techniques.getChargingTechniqueId());
+            if (techniques == null || !techniques.isTechniqueCharging()) return null;
+            Object data = null;
+            String id = techniques.getChargingTechniqueId();
+            if (id != null && !id.isEmpty()) data = techniques.getUnlockedTechniques().get(id);
+            if (data == null) data = techniques.getSelectedTechnique();
             return data instanceof com.dragonminez.common.stats.techniques.KiAttackData ki ? ki : null;
         } catch (RuntimeException e) {
             return null;
@@ -141,8 +148,11 @@ public final class VisualEvents {
         boolean override = access != null && access.bvf$auraOverride();
         boolean manual = manualAuraUntil > now;
 
-        if (manual || keySetPermanent || status.isPermanentAura() || override) {
-            if (keySetPermanent || status.isPermanentAura()) sendToggleAura();
+        // O tick do cliente roda na thread de render: isPermanentAura() devolveria o "true" do nosso proprio override
+        // visual. Por isso o valor REAL (do servidor) e lido com o override desligado.
+        boolean realPermanent = realPermanentAura(status, access);
+        if (manual || keySetPermanent || realPermanent || override) {
+            if (realPermanent) sendToggleAura();
             keySetPermanent = false;
             manualAuraUntil = 0;
             PlayerState state = STATES.get(mc.player.getId());
@@ -155,7 +165,7 @@ public final class VisualEvents {
         SsjArmorConfig.AuraKeyDuration duration = SsjArmorConfig.AURA_KEY_DURATION.get();
         if (duration == SsjArmorConfig.AuraKeyDuration.ALWAYS) {
             if (stats.getSkills().hasSkill("kicontrol")) {
-                sendToggleAura();
+                if (!realPermanent) sendToggleAura();
                 keySetPermanent = true;
             } else {
                 manualAuraUntil = Long.MAX_VALUE; // sem a habilidade, a aura fica so no visual
@@ -164,6 +174,17 @@ public final class VisualEvents {
             manualAuraUntil = now + duration.seconds * 20L;
         }
         BvfKeys.hint(mc, "message.dmz_better_visual_forms.aura_key_on");
+    }
+
+    private static boolean realPermanentAura(com.dragonminez.common.stats.character.Status status, StatusAccess access) {
+        if (access == null) return status.isPermanentAura();
+        boolean was = access.bvf$auraOverride();
+        access.bvf$setAuraOverride(false);
+        try {
+            return status.isPermanentAura();
+        } finally {
+            access.bvf$setAuraOverride(was);
+        }
     }
 
     private static void sendToggleAura() {

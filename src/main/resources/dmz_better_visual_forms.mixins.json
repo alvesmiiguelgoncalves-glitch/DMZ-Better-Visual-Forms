@@ -38,6 +38,7 @@
     "SkillsMenuHiddenFormsMixin",
     "Ssj4FurMixin",
     "ChargeAuraColorMixin",
+    "AuraRendererChargeMixin",
     "FormTransitionChargeMixin",
     "IkariTiaraMixin"
   ],

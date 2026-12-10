@@ -11,7 +11,7 @@
   "message.dmz_better_visual_forms.tail": "Loose tail: %s",
   "message.dmz_better_visual_forms.tail_forced": "The current form controls the tail",
   "gui.dragonminez.config.bvfAuraState": "Aura State on Transformation",
-  "gui.dragonminez.config.bvfRays": "Transformation Lightning",
+  "gui.dragonminez.config.bvfRays": "Lightning in Transformations",
   "gui.dragonminez.config.bvf.aura.disabled": "Disabled",
   "gui.dragonminez.config.bvf.aura.temporary": "Temporary",
   "gui.dragonminez.config.bvf.aura.always": "Always On",

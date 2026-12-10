@@ -284,6 +284,12 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 - **Tecla da aura** (Controles, padrão `Y`): com aura aparecendo (permanente, do Estado de Aura ou de uma tecla anterior) ela some até a próxima transformação. Sem aura: `ALWAYS` liga a aura permanente (a mesma da roda de utilidades, precisa do Controle de Ki), `TEMPORARY` mostra por `auraStateSeconds` (10 s) e `DISABLED` por `auraKeyDisabledSeconds` (5 s). Enquanto carrega ki a tecla não faz nada.
 - **Munhequeira:** as 4 linhas de baixo dos braços deixaram de ter a altura como critério na transição; agora somem espalhadas, como o resto, e não todas no final.
 
+## 2.16.1
+
+- **Aura ao Carregar Ataques**: agora a cor do ataque (Galick Ho roxo) aparece de verdade na aura principal; o DMZ desenha a aura por outro caminho, que a 2.16.0 nao alcancava. A aura do Kaioken continua como era. / **Aura While Charging Attacks** now really recolors the main aura.
+- **Tecla da aura (Y)**: corrigido o "3 apertos". O segundo aperto ligava a aura permanente de verdade sem querer. / Fixed the 3-press bug.
+- **Menu Visuais**: "Legendas em Atalhos" e "Aura ao Carregar Ataques" usam os botoes ON/OFF do DMZ; nova ordem (Legendas, Aura ao Carregar, Estado de Aura Ativa, Estado de Aura ao Transformar, Raios em Transformacoes); "Raios das Transformacoes" virou "Raios em Transformacoes".
+
 ## 2.16.0
 
 - **Tecla da aura (`Y`):** um aperto liga, outro desliga (também desliga a aura vinda do Estado de Aura ao Transformar). Quanto tempo fica ligada: **Estado de Aura Ativa** (menu Visuais ou `auraKeyDuration`): 2 s, 5 s, 10 s ou Sempre Ativo (aura permanente da roda de utilidades). Não depende mais de "Estado de Aura ao Transformar".
