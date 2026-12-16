@@ -20,6 +20,9 @@ public final class ConfigMenuHook {
     public static final String KEY_AURA_KEY = "config.bvfAuraKey";
     public static final String KEY_AURA_CHARGE = "config.bvfAuraCharge";
     public static final String KEY_HINTS = "config.bvfKeyHints";
+    public static final String KEY_OUTLINES = "config.bvfOutlines";
+    public static final String KEY_EYES = "config.bvfEyes";
+    private static final String DMZ_OUTLINES = "config.transformationOutlines";
 
     private static boolean failedOnce;
 
@@ -69,6 +72,43 @@ public final class ConfigMenuHook {
             number.invoke(screen, visuals, KEY_AURA_KEY, typeInt, (float) SsjArmorConfig.AURA_KEY_DURATION.get().ordinal(), 0.0f, 3.0f, keySetter);
             number.invoke(screen, visuals, KEY_AURA, typeInt, (float) SsjArmorConfig.AURA_STATE.get().ordinal(), 0.0f, 2.0f, auraSetter);
             number.invoke(screen, visuals, KEY_RAYS, typeInt, (float) SsjArmorConfig.RAYS.get().ordinal(), 0.0f, 2.0f, raysSetter);
+
+            Consumer<Float> eyesSetter = v -> {
+                SsjArmorConfig.UNCONTROLLED_EYES.set(SsjArmorConfig.EyeMode.values()[clamp(v, 2)]);
+                SsjArmorConfig.save();
+            };
+            number.invoke(screen, visuals, KEY_EYES, typeInt, (float) SsjArmorConfig.UNCONTROLLED_EYES.get().ordinal(), 0.0f, 2.0f, eyesSetter);
+
+            // "Contornos de Transformacao": o liga/desliga do DMZ vira um seletor Desativado / Reduzido / Sempre Ativo (no mesmo lugar)
+            Consumer<Float> outlineSetter = v -> {
+                int mode = clamp(v, 2);
+                var user = com.dragonminez.common.config.ConfigManager.getUserConfig();
+                user.setTransformationOutlines(mode != 0);
+                com.dragonminez.common.config.ConfigManager.saveGeneralUserConfig();
+                if (mode != 0) {
+                    SsjArmorConfig.OUTLINE_MODE.set(mode == 1 ? SsjArmorConfig.OutlineMode.REDUCED : SsjArmorConfig.OutlineMode.ALWAYS);
+                    SsjArmorConfig.save();
+                }
+            };
+            int outlineValue = !com.dragonminez.common.config.ConfigManager.getUserConfig().getTransformationOutlines() ? 0
+                    : SsjArmorConfig.OUTLINE_MODE.get() == SsjArmorConfig.OutlineMode.REDUCED ? 1 : 2;
+            Field optionsField = screenClass.getDeclaredField("configOptions");
+            optionsField.setAccessible(true);
+            java.util.List<Object> options = (java.util.List<Object>) optionsField.get(screen);
+            int index = -1;
+            for (int i = 0; i < options.size(); i++) {
+                Field keyField = options.get(i).getClass().getDeclaredField("key");
+                keyField.setAccessible(true);
+                if (DMZ_OUTLINES.equals(keyField.get(options.get(i)))) {
+                    index = i;
+                    break;
+                }
+            }
+            number.invoke(screen, visuals, KEY_OUTLINES, typeInt, (float) outlineValue, 0.0f, 2.0f, outlineSetter);
+            if (index >= 0) {
+                Object created = options.remove(options.size() - 1);
+                options.set(index, created);
+            }
         } catch (ReflectiveOperationException | RuntimeException e) {
             if (!failedOnce) {
                 failedOnce = true;
@@ -83,12 +123,19 @@ public final class ConfigMenuHook {
             Field keyField = option.getClass().getDeclaredField("key");
             keyField.setAccessible(true);
             String key = (String) keyField.get(option);
-            if (!KEY_AURA.equals(key) && !KEY_RAYS.equals(key) && !KEY_AURA_KEY.equals(key)) return null;
+            if (!KEY_AURA.equals(key) && !KEY_RAYS.equals(key) && !KEY_AURA_KEY.equals(key)
+                    && !KEY_OUTLINES.equals(key) && !KEY_EYES.equals(key)) return null;
             Field valueField = option.getClass().getDeclaredField("value");
             valueField.setAccessible(true);
             float raw = valueField.getFloat(option);
             if (KEY_AURA_KEY.equals(key)) {
                 return I18n.get("gui.dragonminez.config.bvf.auraKey." + new String[]{"s2", "s5", "s10", "always"}[clamp(raw, 3)]);
+            }
+            if (KEY_OUTLINES.equals(key)) {
+                return I18n.get("gui.dragonminez.config.bvf.outlines." + new String[]{"off", "reduced", "always"}[clamp(raw, 2)]);
+            }
+            if (KEY_EYES.equals(key)) {
+                return I18n.get("gui.dragonminez.config.bvf.eyes." + new String[]{"disabled", "temporary", "always"}[clamp(raw, 2)]);
             }
             int value = clamp(raw, 2);
             String[] names = KEY_AURA.equals(key) ? new String[]{"disabled", "temporary", "always"} : new String[]{"off", "reduced", "always"};

@@ -35,6 +35,8 @@ public final class VisualEvents {
         String stack = "";
         long transformTick = Long.MIN_VALUE;
         long seen;
+        /** Peso dos Olhos Descontrolados (0 = olho comum, 1 = descontrolado); sobe na hora e desce devagar. */
+        float eyeWeight;
     }
 
     private static final Map<Integer, PlayerState> STATES = new HashMap<>();
@@ -111,6 +113,7 @@ public final class VisualEvents {
             else if (manualAuraUntil > now) aura = true;
         }
         if (SsjArmorConfig.AURA_ON_CHARGE.get() && chargingKiAttack(stats) != null) aura = true;
+        updateEyeWeight(player, stats, state, aura);
         StatusAccess access = StatusAccess.of(stats.getStatus());
         if (access != null && access.bvf$auraOverride() != aura) access.bvf$setAuraOverride(aura);
     }
@@ -227,6 +230,46 @@ public final class VisualEvents {
         Minecraft mc = Minecraft.getInstance();
         if (state == null || state.transformTick == Long.MIN_VALUE || mc.level == null) return Long.MAX_VALUE;
         return mc.level.getGameTime() - state.transformTick;
+    }
+
+    /** Aura em uso por qualquer motivo (aura de ki, carregando, forcada, permanente ou a do Estado de Aura / tecla). */
+    private static boolean auraInUse(StatsData stats) {
+        var status = stats.getStatus();
+        if (status.isChargingKi() || status.isAuraActive() || status.isForcedAura() || status.isPermanentAura()) return true;
+        StatusAccess access = StatusAccess.of(status);
+        return access != null && access.bvf$auraOverride();
+    }
+
+    /** O contorno da forma deve aparecer para este jogador agora? (modo REDUCED: ao transformar e com aura de ki) */
+    public static boolean outlineAllowed(StatsData stats) {
+        if (SsjArmorConfig.OUTLINE_MODE.get() == SsjArmorConfig.OutlineMode.ALWAYS || stats == null) return true;
+        if (auraInUse(stats)) return true;
+        return ticksSinceTransform(stats.getPlayer()) <= SsjArmorConfig.OUTLINE_TEMP_SECONDS.get() * 20L;
+    }
+
+    private static void updateEyeWeight(Player player, StatsData stats, PlayerState state, boolean visualAura) {
+        float target;
+        switch (SsjArmorConfig.UNCONTROLLED_EYES.get()) {
+            case ALWAYS -> target = 1.0f;
+            case DISABLED -> target = 0.0f;
+            default -> {
+                boolean hold = visualAura || auraInUse(stats)
+                        || (state.transformTick != Long.MIN_VALUE
+                        && Minecraft.getInstance().level.getGameTime() - state.transformTick <= SsjArmorConfig.UNCONTROLLED_EYES_SECONDS.get() * 20L);
+                target = hold ? 1.0f : 0.0f;
+            }
+        }
+        // para o olho descontrolado: na hora; de volta ao comum: devagar (~3 s)
+        state.eyeWeight = target >= state.eyeWeight ? target : Math.max(target, state.eyeWeight - 1.0f / 60.0f);
+    }
+
+    /** Peso (0..1) dos Olhos Descontrolados deste jogador. Menus/previas: so no modo ALWAYS. */
+    public static float eyeWeight(Player player) {
+        SsjArmorConfig.EyeMode mode = SsjArmorConfig.UNCONTROLLED_EYES.get();
+        if (mode == SsjArmorConfig.EyeMode.DISABLED) return 0.0f;
+        if (mode == SsjArmorConfig.EyeMode.ALWAYS || player == null) return mode == SsjArmorConfig.EyeMode.ALWAYS ? 1.0f : 0.0f;
+        PlayerState state = STATES.get(player.getId());
+        return state == null ? 0.0f : state.eyeWeight;
     }
 
     /** Os raios da forma devem aparecer para este jogador agora? */

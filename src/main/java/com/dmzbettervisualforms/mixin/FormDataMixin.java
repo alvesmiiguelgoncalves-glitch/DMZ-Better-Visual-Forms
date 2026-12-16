@@ -43,6 +43,11 @@ public abstract class FormDataMixin implements FormOptionsAccess {
     @Unique private String hairTintColor = "";
     @Unique private Double hairTintIntensity = -1.0;
 
+    /** Olhos Descontrolados (ex.: SSJ Grade 3 com olho branco). eye1Color/eye2Color da forma continuam sendo o olho comum. */
+    @Unique private Boolean uncontrolledEyes = false;
+    @Unique private String uncontrolledEye1Color = "#FFFFFF";
+    @Unique private String uncontrolledEye2Color = "#FFFFFF";
+
     // ---- caches (transient: never written to JSON) ----
     @Unique private transient float[] dmzfo$scleraRgbCache;
     @Unique private transient String dmzfo$scleraRgbKey;
@@ -149,6 +154,23 @@ public abstract class FormDataMixin implements FormOptionsAccess {
         if (v.equals("false") || v.equals("no") || v.equals("off") || v.equals("none") || v.equals("idle")) return "none";
         if (v.equals("overcharge") || v.equals("ki_overcharge") || v.equals("base.ki_overcharge")) return "overcharge";
         return "default";
+    }
+
+    @Override
+    public boolean dmzfo$uncontrolledEyes() {
+        return Boolean.TRUE.equals(uncontrolledEyes);
+    }
+
+    @Override
+    @Nullable
+    public float[] dmzfo$uncontrolledEye1Rgb() {
+        return dmzfo$parse(uncontrolledEye1Color == null || uncontrolledEye1Color.isBlank() ? "#FFFFFF" : uncontrolledEye1Color.trim());
+    }
+
+    @Override
+    @Nullable
+    public float[] dmzfo$uncontrolledEye2Rgb() {
+        return dmzfo$parse(uncontrolledEye2Color == null || uncontrolledEye2Color.isBlank() ? "#FFFFFF" : uncontrolledEye2Color.trim());
     }
 
     @Override

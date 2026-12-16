@@ -42,7 +42,22 @@ public final class SsjArmorConfig {
         }
     }
 
+    /** Contornos de Transformacao (alem de ligado/desligado do DMZ): REDUCED = so ao transformar e com aura de ki. */
+    public enum OutlineMode {
+        REDUCED, ALWAYS
+    }
+
+    /** Olhos Descontrolados. */
+    public enum EyeMode {
+        DISABLED, TEMPORARY, ALWAYS
+    }
+
     public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec.EnumValue<OutlineMode> OUTLINE_MODE;
+    public static final ForgeConfigSpec.IntValue OUTLINE_TEMP_SECONDS;
+    public static final ForgeConfigSpec.EnumValue<EyeMode> UNCONTROLLED_EYES;
+    public static final ForgeConfigSpec.IntValue UNCONTROLLED_EYES_SECONDS;
+    public static final ForgeConfigSpec.BooleanValue EYE_FLICKER;
     public static final ForgeConfigSpec.BooleanValue ENABLED;
     public static final ForgeConfigSpec.BooleanValue DISSOLVE_PARTICLES;
     public static final ForgeConfigSpec.IntValue DISSOLVE_PARTICLE_COUNT;
@@ -119,6 +134,28 @@ public final class SsjArmorConfig {
         RAYS_TEMP_SECONDS = builder
                 .comment("Quanto tempo (segundos) os raios aparecem depois de transformar no modo REDUCED.")
                 .defineInRange("raysSeconds", 5, 1, 120);
+
+        OUTLINE_MODE = builder
+                .comment("Contornos de Transformacao (o liga/desliga continua sendo o do DMZ e o atalho F7).",
+                        "ALWAYS = igual ao DMZ; REDUCED = so ao transformar (alguns segundos) e ao usar a aura de ki.")
+                .defineEnum("outlines", OutlineMode.ALWAYS);
+
+        OUTLINE_TEMP_SECONDS = builder
+                .comment("Quanto tempo (segundos) o contorno aparece depois de transformar no modo REDUCED.")
+                .defineInRange("outlinesSeconds", 5, 1, 120);
+
+        UNCONTROLLED_EYES = builder
+                .comment("Olhos Descontrolados (formas com uncontrolledEyes=true): usam uncontrolledEye1Color/uncontrolledEye2Color.",
+                        "ALWAYS = sempre; TEMPORARY = so ao transformar e com a aura de ki (volta devagar ao olho comum); DISABLED = olho comum (eye1Color/eye2Color).")
+                .defineEnum("uncontrolledEyes", EyeMode.ALWAYS);
+
+        UNCONTROLLED_EYES_SECONDS = builder
+                .comment("Quanto tempo (segundos) os olhos ficam descontrolados depois de transformar no modo TEMPORARY.")
+                .defineInRange("uncontrolledEyesSeconds", 10, 1, 120);
+
+        EYE_FLICKER = builder
+                .comment("Cor do olho piscando entre a cor antiga e a nova ao se transformar numa forma de Olhos Descontrolados.")
+                .define("uncontrolledEyesFlicker", true);
 
         OOZARU_TEAR_CLOTHES = builder
                 .comment("Ao virar Oozaru a roupa inteira se rasga (dissolve + particulas), menos as armaduras saiyajins.")

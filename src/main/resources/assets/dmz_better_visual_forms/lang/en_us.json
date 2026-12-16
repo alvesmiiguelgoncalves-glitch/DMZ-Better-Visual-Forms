@@ -32,5 +32,13 @@
   "gui.dragonminez.config.bvf.auraKey.s10": "10 seconds",
   "gui.dragonminez.config.bvf.auraKey.always": "Always On",
   "gui.dragonminez.config.bvf.toggle.on": "Enabled",
-  "gui.dragonminez.config.bvf.toggle.off": "Disabled"
+  "gui.dragonminez.config.bvf.toggle.off": "Disabled",
+  "gui.dragonminez.config.bvfOutlines": "Transformation Outlines",
+  "gui.dragonminez.config.bvfEyes": "Uncontrolled Eyes",
+  "gui.dragonminez.config.bvf.outlines.off": "Disabled",
+  "gui.dragonminez.config.bvf.outlines.reduced": "Reduced",
+  "gui.dragonminez.config.bvf.outlines.always": "Always On",
+  "gui.dragonminez.config.bvf.eyes.disabled": "Disabled",
+  "gui.dragonminez.config.bvf.eyes.temporary": "Temporary",
+  "gui.dragonminez.config.bvf.eyes.always": "Always On"
 }

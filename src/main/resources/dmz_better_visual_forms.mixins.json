@@ -40,7 +40,11 @@
     "ChargeAuraColorMixin",
     "AuraRendererChargeMixin",
     "FormTransitionChargeMixin",
-    "IkariTiaraMixin"
+    "IkariTiaraMixin",
+    "GameRendererAccessor",
+    "GameRendererKeepEffectMixin",
+    "OutlineShaderKeepLoadedMixin",
+    "EyeColorMixin"
   ],
   "server": [],
   "injectors": {

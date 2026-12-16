@@ -26,6 +26,10 @@ public final class OutlineMerge {
     private OutlineMerge() {
     }
 
+    public static Entity current() {
+        return current;
+    }
+
     public static void setCurrent(@Nullable Entity entity) {
         current = entity;
     }

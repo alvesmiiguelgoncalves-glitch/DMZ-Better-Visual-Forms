@@ -15,6 +15,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.dragonminez.client.systems.FormVisualTransition;
+import com.dragonminez.common.stats.extras.ActionMode;
+import com.dragonminez.common.util.TransformationsHelper;
+
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -64,5 +70,45 @@ public abstract class AuraRendererChargeMixin {
             }
         } catch (RuntimeException ignored) {
         }
+    }
+
+    /**
+     * Segunda camada de aura (extraAura*) aparece aos poucos durante a transformacao lenta. O DMZ so faz isso para a
+     * aura principal e para o stack (Kaioken); ao ir de uma forma SEM segunda camada para uma COM (ex.: SSJ -> Blue)
+     * a camada extra aparecia de uma vez no fim. Aqui ela entra com a opacidade do progresso da carga.
+     */
+    @Inject(method = "getAuraLayers", at = @At("RETURN"), cancellable = true, remap = false)
+    private static void bvf$extraAuraFade(Player player, StatsData stats, float partialTick, boolean use3D,
+                                          CallbackInfoReturnable<List<AuraRenderer.AuraLayer>> cir) {
+        try {
+            if (stats == null || !stats.getStatus().isActionCharging()) return;
+            if (stats.getStatus().getSelectedAction() != ActionMode.FORM) return;
+            var character = stats.getCharacter();
+            if (character.hasActiveStackForm()) return;
+            if (character.hasActiveForm() && character.getActiveFormData() != null && character.getActiveFormData().hasExtraAura()) return;
+            FormConfig.FormData next = TransformationsHelper.presentNextForm(stats);
+            if (next == null || !next.hasExtraAura()) return;
+            float progress = FormVisualTransition.chargeFactor(stats);
+            if (progress <= 0.0f) return;
+
+            String type = use3D ? next.getExtraAuraType3D() : next.getExtraAuraType();
+            float[] color = next.getRgbExtraAuraColor();
+            AuraRenderer.AuraLayer layer = new AuraRenderer.AuraLayer(type, 0, color, progress);
+            if (use3D) layer.style = AuraStyle.resolve(next.getExtraAura3DStyle(), color);
+
+            List<AuraRenderer.AuraLayer> layers = new ArrayList<>(cir.getReturnValue());
+            int id = Math.max(0, Math.min(6, next.getExtraAuraLayer()));
+            while (id < 6 && hasLayer(layers, id)) id++;
+            layer.layerId = id;
+            layers.add(layer);
+            layers.sort(Comparator.comparingInt(l -> l.layerId));
+            cir.setReturnValue(layers);
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    private static boolean hasLayer(List<AuraRenderer.AuraLayer> layers, int id) {
+        for (AuraRenderer.AuraLayer l : layers) if (l.layerId == id) return true;
+        return false;
     }
 }

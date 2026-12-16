@@ -284,6 +284,21 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 - **Tecla da aura** (Controles, padrão `Y`): com aura aparecendo (permanente, do Estado de Aura ou de uma tecla anterior) ela some até a próxima transformação. Sem aura: `ALWAYS` liga a aura permanente (a mesma da roda de utilidades, precisa do Controle de Ki), `TEMPORARY` mostra por `auraStateSeconds` (10 s) e `DISABLED` por `auraKeyDisabledSeconds` (5 s). Enquanto carrega ki a tecla não faz nada.
 - **Munhequeira:** as 4 linhas de baixo dos braços deixaram de ter a altura como critério na transição; agora somem espalhadas, como o resto, e não todas no final.
 
+## 2.17.0
+
+**Contorno (outlineShader)**
+- Menos travadas: o shader fica carregado enquanto "Contornos de Transformacao" estiver ligado (dorme quando ninguem tem contorno, como o F4 faz) e carrega uma vez ao entrar no mundo. O F5 nao descarrega mais o shader. / The outline shader is kept loaded (sleeping when unused) instead of being reloaded on every transformation and every F5.
+- Por que o F4/F5 se comportavam assim: o F4 so "pausa" o desenho do efeito (por isso nao trava); o F5 descarregava o efeito e o DMZ carregava de novo, o que religava o efeito que o F4 tinha desligado.
+- Transicao entre contornos: na transformacao lenta o contorno vai do atual para o da proxima forma; na instantanea (e ao terminar) muda em ~0,6 s.
+- "Contornos de Transformacao" no menu agora e Desativado / Reduzido / Sempre Ativo (Reduzido = ao transformar por `outlinesSeconds` segundos e com a aura de ki). Toml: `outlines`, `outlinesSeconds`.
+
+**Aura**: a segunda camada de aura (extraAura*) aparece aos poucos na transformacao lenta (ex.: SSJ -> Blue), como ja acontecia com o Kaioken.
+
+**Olhos Descontrolados**
+- Opcao nova nas formas: `uncontrolledEyes` (true/false), `uncontrolledEye1Color` e `uncontrolledEye2Color`. `eye1Color`/`eye2Color` continuam sendo o olho comum.
+- Menu: Olhos Descontrolados = Desativado / Temporario / Sempre Ligado. Temporario: olho descontrolado na hora ao transformar e enquanto a aura de ki estiver em uso (e `uncontrolledEyesSeconds` s depois); volta devagar (~3 s) ao olho comum.
+- A cor pisca entre a cor antiga e a nova ao se transformar numa forma de olhos descontrolados (`uncontrolledEyesFlicker`).
+
 ## 2.16.1
 
 - **Aura ao Carregar Ataques**: agora a cor do ataque (Galick Ho roxo) aparece de verdade na aura principal; o DMZ desenha a aura por outro caminho, que a 2.16.0 nao alcancava. A aura do Kaioken continua como era. / **Aura While Charging Attacks** now really recolors the main aura.
