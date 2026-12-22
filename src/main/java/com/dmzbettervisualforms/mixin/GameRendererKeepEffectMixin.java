@@ -1,5 +1,6 @@
 package com.dmzbettervisualforms.mixin;
 
+import com.dmzbettervisualforms.util.OutlineState;
 import com.dragonminez.Reference;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostChain;
@@ -29,5 +30,11 @@ public abstract class GameRendererKeepEffectMixin {
         if (entity != null && !(entity instanceof Player)) return; // creeper/aranha/enderman trocam o efeito de verdade
         ResourceLocation ours = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "shaders/post/transformation_outline.json");
         if (ours.toString().equals(postEffect.getName())) ci.cancel();
+    }
+
+    /** Enquanto o contorno dorme, o F4 nao pode liga-lo (desenharia o ultimo conteudo da mascara como uma mancha). */
+    @Inject(method = "togglePostEffect", at = @At("HEAD"), cancellable = true)
+    private void bvf$noToggleWhileSleeping(CallbackInfo ci) {
+        if (OutlineState.sleeping && postEffect != null) ci.cancel();
     }
 }

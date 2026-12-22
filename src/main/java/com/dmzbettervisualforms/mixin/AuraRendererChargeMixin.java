@@ -94,7 +94,11 @@ public abstract class AuraRendererChargeMixin {
             String type = use3D ? next.getExtraAuraType3D() : next.getExtraAuraType();
             float[] color = next.getRgbExtraAuraColor();
             AuraRenderer.AuraLayer layer = new AuraRenderer.AuraLayer(type, 0, color, progress);
-            if (use3D) layer.style = AuraStyle.resolve(next.getExtraAura3DStyle(), color);
+            if (use3D) {
+                layer.style = AuraStyle.resolve(next.getExtraAura3DStyle(), color);
+                // o DMZ resolve o tipo pela aura escolhida pelo jogador no fim de getAuraLayers; a nossa camada entra depois
+                layer.type = FormConfig.resolveAura3DType(layer.type, com.dragonminez.client.render.effects.AuraModeState.style(player));
+            }
 
             List<AuraRenderer.AuraLayer> layers = new ArrayList<>(cir.getReturnValue());
             int id = Math.max(0, Math.min(6, next.getExtraAuraLayer()));

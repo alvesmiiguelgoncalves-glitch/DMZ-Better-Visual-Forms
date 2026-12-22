@@ -8,7 +8,9 @@ import com.dragonminez.common.stats.StatsData;
 import com.dragonminez.common.stats.StatsProvider;
 import com.dragonminez.common.stats.extras.ActionMode;
 import com.dragonminez.common.util.TransformationsHelper;
+import com.dmzbettervisualforms.client.VisualEvents;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -66,6 +68,7 @@ public final class OutlineBlend {
         Values target;
         Values shown;
         long start;
+        long duration = MILLIS;
         long seen;
     }
 
@@ -90,23 +93,33 @@ public final class OutlineBlend {
                 if (action == ActionMode.STACK) next = TransformationsHelper.presentNextStackForm(stats);
                 else if (action == ActionMode.FORM && !stats.getCharacter().hasActiveStackForm()) next = TransformationsHelper.presentNextForm(stats);
             }
+            var activeNow = stats.getCharacter().getActiveFormData();
+            boolean hadOutline = activeNow != null && activeNow.getOutlineShader().isEnabled();
             if (next != null && next.getOutlineShader().isEnabled()) {
                 float factor = FormVisualTransition.chargeFactor(stats);
-                if (factor > 0.0f) wanted = Values.lerp(current, Values.of(next.getOutlineShader()), factor);
+                if (factor > 0.0f) {
+                    // sem contorno antes (forma base): o da proxima forma cresce com o progresso da carga
+                    wanted = hadOutline ? Values.lerp(current, Values.of(next.getOutlineShader()), factor) : scaled(current, factor);
+                }
             }
 
             Track track = TRACKS.computeIfAbsent(entity.getUUID(), id -> new Track());
             boolean fresh = track.shown == null || now - track.seen > STALE_MILLIS;
             if (fresh) {
-                track.from = null;
+                // acabou de transformar (instantanea) saindo de sem contorno: cresce em vez de aparecer
+                boolean growing = next == null && VisualEvents.ticksSinceTransform(entity instanceof Player p ? p : null) < 20L;
+                track.from = growing ? scaled(wanted, 0.0f) : null;
                 track.target = wanted;
-                track.shown = wanted;
+                track.shown = track.from != null ? track.from : wanted;
+                track.start = now;
+                track.duration = growing ? MILLIS * 2 : MILLIS;
             } else if (!wanted.same(track.target)) {
                 // durante a carga o alvo muda a cada tick de proposito: segue direto; so troca "de verdade" ganha tempo
                 boolean charging = next != null;
                 track.from = charging ? null : track.shown;
                 track.target = wanted;
                 track.start = now;
+                track.duration = MILLIS;
             }
             track.seen = now;
 
@@ -114,7 +127,7 @@ public final class OutlineBlend {
             if (track.from == null) {
                 out = wanted;
             } else {
-                float t = Math.min(1.0f, (now - track.start) / (float) MILLIS);
+                float t = Math.min(1.0f, (now - track.start) / (float) track.duration);
                 t = t * t * (3.0f - 2.0f * t);
                 out = Values.lerp(track.from, wanted, t);
                 if (t >= 1.0f) track.from = null;
@@ -128,6 +141,14 @@ public final class OutlineBlend {
         } catch (RuntimeException | LinkageError e) {
             return cfg;
         }
+    }
+
+    private static Values scaled(Values v, float f) {
+        Values o = Values.lerp(v, v, 0.0f);
+        o.thickness = v.thickness * f;
+        o.fire = v.fire * f;
+        o.glow = v.glow * f;
+        return o;
     }
 
     public static void clear() {

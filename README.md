@@ -284,6 +284,17 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 - **Tecla da aura** (Controles, padrão `Y`): com aura aparecendo (permanente, do Estado de Aura ou de uma tecla anterior) ela some até a próxima transformação. Sem aura: `ALWAYS` liga a aura permanente (a mesma da roda de utilidades, precisa do Controle de Ki), `TEMPORARY` mostra por `auraStateSeconds` (10 s) e `DISABLED` por `auraKeyDisabledSeconds` (5 s). Enquanto carrega ki a tecla não faz nada.
 - **Munhequeira:** as 4 linhas de baixo dos braços deixaram de ter a altura como critério na transição; agora somem espalhadas, como o resto, e não todas no final.
 
+## 2.17.1
+
+- **F4**: com o contorno "dormindo" o F4 ligava o efeito e aparecia uma mancha na tela (so em primeira pessoa). Agora o F4 nao liga o efeito enquanto ninguem tem contorno. / F4 no longer wakes the sleeping outline shader (it drew a stale blotch).
+- **Segunda camada da aura na transicao**: usa a aura escolhida pelo jogador (antes saia a suave).
+- **Contorno**: valores suavizados por quadro (acaba o tremor ao trocar de forma); saindo da forma base o contorno cresce durante a carga (e em ate ~1,2 s nas transformacoes instantaneas). O "de baixo para cima" nao e possivel sem trocar o shader do DMZ.
+- **Olhos Descontrolados** (por forma):
+  - `uncontrolledEyes`: `false` (olho comum), `true` (descontrolado conforme o modo do menu; calmo = comum) ou `"always"` (sempre descontrolado, para formas totalmente descontroladas como Full Power / SSJ Falso).
+  - `uncontrolledEyesOnTransform` (true/false): na hora de se transformar a cor pisca, em onda, entre o olho comum e o descontrolado.
+  - `uncontrolledEye1Color` / `uncontrolledEye2Color`: cor descontrolada (padrao branco).
+  - Voar (Voo de busca) nao deixa mais os olhos descontrolados no modo Temporario.
+
 ## 2.17.0
 
 **Contorno (outlineShader)**

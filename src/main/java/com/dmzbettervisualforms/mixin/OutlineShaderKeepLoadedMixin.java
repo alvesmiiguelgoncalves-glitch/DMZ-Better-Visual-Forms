@@ -1,6 +1,7 @@
 package com.dmzbettervisualforms.mixin;
 
 import com.dmzbettervisualforms.DmzBetterVisualForms;
+import com.dmzbettervisualforms.util.OutlineState;
 import com.dragonminez.Reference;
 import com.dragonminez.client.render.shader.TransformationPostShaderManager;
 import com.dragonminez.client.render.util.ModRenderTypes;
@@ -36,8 +37,6 @@ public abstract class OutlineShaderKeepLoadedMixin {
     @Shadow
     private static boolean loadedByManager;
 
-    /** true = a cadeia esta carregada mas dormindo (nao desenha). */
-    private static boolean bvf$sleeping;
     private static boolean bvf$internal;
 
     /** Sem ninguem com contorno: dorme em vez de descarregar (ordinal 1 = o caso "ninguem ativo"; ordinal 0 e o do Iris). */
@@ -50,7 +49,7 @@ public abstract class OutlineShaderKeepLoadedMixin {
             boolean keep = ConfigManager.getUserConfig().getTransformationOutlines()
                     && ModRenderTypes.hasTransformationMaskShader() && !loadFailed;
             if (!keep) {
-                bvf$sleeping = false;
+                OutlineState.sleeping = false;
                 if (isOurs(mc)) mc.gameRenderer.shutdownEffect();
                 loadedByManager = false;
                 return;
@@ -63,12 +62,11 @@ public abstract class OutlineShaderKeepLoadedMixin {
                     bvf$internal = false;
                 }
                 if (!isOurs(mc)) return;
-                bvf$sleeping = false;
+                OutlineState.sleeping = false;
             }
-            if (!bvf$sleeping) {
-                renderer.bvf$setEffectActive(false);
-                bvf$sleeping = true;
-            }
+            // dormindo = nao desenha; reforcado todo tick (o F4 ligava o efeito e aparecia uma mancha de lixo na tela)
+            if (renderer.bvf$effectActive()) renderer.bvf$setEffectActive(false);
+            OutlineState.sleeping = true;
         } catch (RuntimeException | LinkageError e) {
             DmzBetterVisualForms.LOGGER.warn("[dmz_better_visual_forms] nao foi possivel manter o shader de contorno carregado; usando o comportamento do DMZ.", e);
             if (isOurs(mc)) mc.gameRenderer.shutdownEffect();
@@ -79,9 +77,9 @@ public abstract class OutlineShaderKeepLoadedMixin {
     /** Alguem precisa do contorno: acorda o shader (se estava dormindo). */
     @Inject(method = "ensureShaderLoaded", at = @At("HEAD"), remap = false)
     private static void bvf$wake(Minecraft mc, CallbackInfo ci) {
-        if (bvf$internal || !bvf$sleeping || mc.gameRenderer == null) return;
+        if (bvf$internal || !OutlineState.sleeping || mc.gameRenderer == null) return;
         if (isOurs(mc)) ((GameRendererAccessor) mc.gameRenderer).bvf$setEffectActive(true);
-        bvf$sleeping = false;
+        OutlineState.sleeping = false;
     }
 
     private static boolean isOurs(Minecraft mc) {

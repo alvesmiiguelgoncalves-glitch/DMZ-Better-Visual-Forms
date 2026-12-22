@@ -44,7 +44,8 @@ public abstract class FormDataMixin implements FormOptionsAccess {
     @Unique private Double hairTintIntensity = -1.0;
 
     /** Olhos Descontrolados (ex.: SSJ Grade 3 com olho branco). eye1Color/eye2Color da forma continuam sendo o olho comum. */
-    @Unique private Boolean uncontrolledEyes = false;
+    @Unique private String uncontrolledEyes = "false";
+    @Unique private Boolean uncontrolledEyesOnTransform = false;
     @Unique private String uncontrolledEye1Color = "#FFFFFF";
     @Unique private String uncontrolledEye2Color = "#FFFFFF";
 
@@ -157,8 +158,16 @@ public abstract class FormDataMixin implements FormOptionsAccess {
     }
 
     @Override
-    public boolean dmzfo$uncontrolledEyes() {
-        return Boolean.TRUE.equals(uncontrolledEyes);
+    public int dmzfo$uncontrolledMode() {
+        if (uncontrolledEyes == null) return 0;
+        String v = uncontrolledEyes.trim().toLowerCase(java.util.Locale.ROOT);
+        if (v.equals("always") || v.equals("sempre")) return 2;
+        return v.equals("true") ? 1 : 0;
+    }
+
+    @Override
+    public boolean dmzfo$uncontrolledOnTransform() {
+        return Boolean.TRUE.equals(uncontrolledEyesOnTransform);
     }
 
     @Override

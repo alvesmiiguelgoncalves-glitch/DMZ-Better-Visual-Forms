@@ -240,6 +240,16 @@ public final class VisualEvents {
         return access != null && access.bvf$auraOverride();
     }
 
+    private static boolean eyeAuraInUse(StatsData stats) {
+        var status = stats.getStatus();
+        if (status.isChargingKi() || status.isForcedAura() || status.isPermanentAura()) return true;
+        // voando (Voo de busca) o DMZ liga a aura de ki, mas isso nao deve deixar os olhos descontrolados
+        boolean flying = stats.getSkills().isSkillActive("fly");
+        if (status.isAuraActive() && !flying) return true;
+        StatusAccess access = StatusAccess.of(status);
+        return access != null && access.bvf$auraOverride();
+    }
+
     /** O contorno da forma deve aparecer para este jogador agora? (modo REDUCED: ao transformar e com aura de ki) */
     public static boolean outlineAllowed(StatsData stats) {
         if (SsjArmorConfig.OUTLINE_MODE.get() == SsjArmorConfig.OutlineMode.ALWAYS || stats == null) return true;
@@ -253,7 +263,8 @@ public final class VisualEvents {
             case ALWAYS -> target = 1.0f;
             case DISABLED -> target = 0.0f;
             default -> {
-                boolean hold = visualAura || auraInUse(stats)
+                // voar (Voo de busca) liga a aura de ki, mas isso nao deve deixar os olhos descontrolados
+                boolean hold = eyeAuraInUse(stats)
                         || (state.transformTick != Long.MIN_VALUE
                         && Minecraft.getInstance().level.getGameTime() - state.transformTick <= SsjArmorConfig.UNCONTROLLED_EYES_SECONDS.get() * 20L);
                 target = hold ? 1.0f : 0.0f;

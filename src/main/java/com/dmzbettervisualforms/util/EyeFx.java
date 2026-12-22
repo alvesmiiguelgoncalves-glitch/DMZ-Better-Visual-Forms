@@ -12,14 +12,15 @@ import net.minecraft.world.entity.player.Player;
 import java.util.function.Function;
 
 /**
- * Olhos Descontrolados. A cor do olho vem de {@code FormVisualTransition.color(...)}; aqui ela e calculada duas vezes:
- * com o olho comum (eye1Color/eye2Color) e com o descontrolado (formas com uncontrolledEyes=true usam
- * uncontrolledEye1Color/2). O peso do modo (sempre / temporario com volta devagar / desativado) mistura os dois.
- * Na transformacao lenta para uma forma descontrolada a cor pisca entre a atual e a nova.
+ * Olhos Descontrolados. Por forma:
+ * - uncontrolledEyes "always": sempre com uncontrolledEye1Color/2 (forma totalmente descontrolada);
+ * - uncontrolledEyes true: olho descontrolado conforme o modo global (sempre / temporario / desativado), calmo = olho comum;
+ * - uncontrolledEyesOnTransform true: na hora de se transformar a cor pisca (em onda) entre o olho comum e o descontrolado.
+ * Com o modo global Desativado tudo isso fica desligado.
  */
 public final class EyeFx {
 
-    private static final long FLICKER_AFTER_TICKS = 14L;
+    private static final float INSTANT_FLICKER_TICKS = 24.0f;
 
     private EyeFx() {
     }
@@ -29,25 +30,20 @@ public final class EyeFx {
         try {
             if (SsjArmorConfig.UNCONTROLLED_EYES.get() == SsjArmorConfig.EyeMode.DISABLED) return common;
             Player player = stats.getPlayer();
+
+            Function<FormConfig.FormData, float[]> always = f -> uncontrolled(f, which, 2, false, normal);
+            Function<FormConfig.FormData, float[]> any = f -> uncontrolled(f, which, 1, false, normal);
+            Function<FormConfig.FormData, float[]> wave = f -> uncontrolled(f, which, 1, true, normal);
+
+            float[] result = FormVisualTransition.color(stats, base, always);
             float weight = VisualEvents.eyeWeight(player);
-
-            Function<FormConfig.FormData, float[]> mixed = f -> {
-                FormOptionsAccess options = FormOptions.of(f);
-                if (options != null && options.dmzfo$uncontrolledEyes()) {
-                    float[] unc = which == 1 ? options.dmzfo$uncontrolledEye1Rgb() : options.dmzfo$uncontrolledEye2Rgb();
-                    if (unc != null) return unc;
-                }
-                return normal.apply(f);
-            };
-
-            float[] result = common;
             if (weight > 0.0f) {
-                float[] unc = FormVisualTransition.color(stats, base, mixed);
-                result = weight >= 1.0f ? unc : FormTransition.lerp(common, unc, weight);
+                float[] y = FormVisualTransition.color(stats, base, any);
+                result = weight >= 1.0f ? y : FormTransition.lerp(result, y, weight);
             }
 
-            if (SsjArmorConfig.EYE_FLICKER.get() && weight > 0.0f) {
-                float[] flick = flicker(stats, base, normal, mixed, player);
+            if (SsjArmorConfig.EYE_FLICKER.get()) {
+                float[] flick = flicker(stats, base, normal, wave, result, player);
                 if (flick != null) result = flick;
             }
             return result;
@@ -56,41 +52,63 @@ public final class EyeFx {
         }
     }
 
-    /** Pisca entre a cor atual e a da forma nova (carga) ou entre o olho comum e o descontrolado (logo depois de transformar). */
+    /**
+     * Cor do olho desta forma. minMode: 2 = so formas "always"; 1 = formas true e always; withTransform = inclui as que
+     * so pedem a cor descontrolada na hora de se transformar.
+     */
+    private static float[] uncontrolled(FormConfig.FormData form, int which, int minMode, boolean withTransform,
+                                        Function<FormConfig.FormData, float[]> normal) {
+        FormOptionsAccess options = FormOptions.of(form);
+        if (options != null) {
+            int mode = options.dmzfo$uncontrolledMode();
+            boolean use = minMode == 2 ? mode == 2 : mode >= 1;
+            if (!use && withTransform) use = options.dmzfo$uncontrolledOnTransform();
+            if (use) {
+                float[] unc = which == 1 ? options.dmzfo$uncontrolledEye1Rgb() : options.dmzfo$uncontrolledEye2Rgb();
+                if (unc != null) return unc;
+            }
+        }
+        return normal.apply(form);
+    }
+
+    private static boolean flickers(FormConfig.FormData form) {
+        FormOptionsAccess options = FormOptions.of(form);
+        return options != null && (options.dmzfo$uncontrolledMode() >= 1 || options.dmzfo$uncontrolledOnTransform());
+    }
+
+    /** Onda de piscadas entre o olho comum e o descontrolado: na carga lenta (acelera com o progresso) ou logo depois de transformar. */
     private static float[] flicker(StatsData stats, float[] base, Function<FormConfig.FormData, float[]> normal,
-                                   Function<FormConfig.FormData, float[]> mixed, Player player) {
+                                   Function<FormConfig.FormData, float[]> wave, float[] calm, Player player) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || player == null) return null;
-        long time = mc.level.getGameTime();
         FormTransition.Charge charge = FormVisualTransition.charge(stats);
-        if (charge != null && !charge.stack() && charge.factor() > 0.0f && targetUncontrolled(charge.target())) {
-            float[] now = FormTransition.Look.current(stats.getCharacter()).overlay(base, mixed);
-            float[] target = charge.look().overlay(base, mixed);
-            float p = Math.min(1.0f, charge.factor() * 1.2f);
-            return pick(player, time, p) ? target : now;
+        if (charge != null && !charge.stack() && charge.factor() > 0.0f && flickers(charge.target())) {
+            float f = charge.factor();
+            float amp = Math.min(1.0f, f * 4.0f) * (1.0f - smooth(0.92f, 1.0f, f));
+            double phase = Math.PI * 2.0 * (f * 8.0 + f * f * 6.0);
+            return mixWave(stats, base, normal, wave, calm, phase, amp);
         }
         long since = VisualEvents.ticksSinceTransform(player);
-        if (since < FLICKER_AFTER_TICKS && stats.getCharacter().hasActiveForm() && targetUncontrolled(stats.getCharacter().getActiveFormData())) {
-            float[] unc = FormTransition.Look.current(stats.getCharacter()).overlay(base, mixed);
-            float[] common = FormTransition.Look.current(stats.getCharacter()).overlay(base, normal);
-            return pick(player, time, 1.0f - since / (float) FLICKER_AFTER_TICKS * 0.5f) ? unc : common;
+        if (since < INSTANT_FLICKER_TICKS && stats.getCharacter().hasActiveForm() && flickers(stats.getCharacter().getActiveFormData())) {
+            float t = since + mc.getFrameTime();
+            float amp = Math.max(0.0f, 1.0f - t / INSTANT_FLICKER_TICKS);
+            return mixWave(stats, base, normal, wave, calm, Math.PI * 2.0 * t / 5.0, amp);
         }
         return null;
     }
 
-    private static boolean targetUncontrolled(FormConfig.FormData form) {
-        FormOptionsAccess options = FormOptions.of(form);
-        return options != null && options.dmzfo$uncontrolledEyes();
+    private static float[] mixWave(StatsData stats, float[] base, Function<FormConfig.FormData, float[]> normal,
+                                   Function<FormConfig.FormData, float[]> wave, float[] calm, double phase, float amp) {
+        if (amp <= 0.0f) return null;
+        float w = smooth(-0.2f, 0.2f, (float) Math.sin(phase));
+        float[] n = FormVisualTransition.color(stats, base, normal);
+        float[] u = FormVisualTransition.color(stats, base, wave);
+        float[] flash = FormTransition.lerp(n, u, w);
+        return FormTransition.lerp(calm, flash, amp);
     }
 
-    /** Alterna a cada ~2 ticks de forma irregular; p = chance de mostrar a cor nova. */
-    private static boolean pick(Player player, long time, float p) {
-        long slot = time / 2;
-        long h = slot * 0x9E3779B97F4A7C15L + player.getId() * 0xC2B2AE3D27D4EB4FL;
-        h ^= (h >>> 31);
-        h *= 0x94D049BB133111EBL;
-        h ^= (h >>> 29);
-        float r = ((h >>> 11) & 0xFFFFF) / (float) 0x100000;
-        return r < p;
+    private static float smooth(float edge0, float edge1, float x) {
+        float t = Math.max(0.0f, Math.min(1.0f, (x - edge0) / (edge1 - edge0)));
+        return t * t * (3.0f - 2.0f * t);
     }
 }
