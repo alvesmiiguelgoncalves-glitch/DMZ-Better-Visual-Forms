@@ -57,14 +57,23 @@ public final class ArmorBlender {
      */
     public static ResourceLocation apply(AbstractClientPlayer player, ResourceLocation original, net.minecraft.world.entity.EquipmentSlot slot) {
         if (!SsjArmorConfig.ENABLED.get()) return original;
-        if (!DMZ_NAMESPACE.equals(original.getNamespace())) return original;
+        // Roupa rasgada do addon DMZ: Damaged Clothes (textura dinamica nas cores da roupa normal). Trabalhamos com a
+        // textura inteira do DMZ de que ela saiu e, no fim, convertemos cada ponta da troca para a versao rasgada.
+        ResourceLocation damaged = null;
+        if (DamagedBridge.isDamaged(original)) {
+            damaged = original;
+            original = DamagedBridge.baseOf(damaged);
+            if (original == null) return damaged;
+        } else if (!DMZ_NAMESPACE.equals(original.getNamespace())) {
+            return original;
+        }
 
         String path = original.getPath();
-        if (!path.startsWith(ARMOR_DIR)) return original;
+        if (!path.startsWith(ARMOR_DIR)) return damaged != null ? damaged : original;
 
         FadeTracker.Frame frame = FadeTracker.frame(player);
-        ResourceLocation from = resolve(original, path, frame.from);
-        ResourceLocation to = resolve(original, path, frame.to);
+        ResourceLocation from = withDamage(resolve(original, path, frame.from), original, damaged);
+        ResourceLocation to = withDamage(resolve(original, path, frame.to), original, damaged);
         if (from.equals(to)) return from;
 
         float progress = frame.progress;
@@ -88,6 +97,29 @@ public final class ArmorBlender {
 
     private static boolean isSsj4(@Nullable String profile) {
         return FormMatcher.SSJ4_GT.equals(profile) || FormMatcher.SSJ4_DAIMA.equals(profile);
+    }
+
+    /**
+     * Com roupa rasgada: a textura da forma ({@code tex}) vira a versao rasgada dela. Sem rasgo ({@code damaged == null}) ou
+     * quando a forma usa a roupa normal ({@code tex == original}), nada muda ou vale a propria roupa rasgada.
+     */
+    private static ResourceLocation withDamage(ResourceLocation tex, ResourceLocation original, @Nullable ResourceLocation damaged) {
+        if (damaged == null) return tex;
+        if (tex.equals(original)) return damaged;
+        boolean variant = DmzBetterVisualForms.TEXTURE_NAMESPACE.equals(tex.getNamespace()) && !tex.getPath().startsWith("dynamic/");
+        return DamagedBridge.convert(damaged, tex, variant);
+    }
+
+    /** Registra uma textura gerada (liberada em {@link #clear()} ou {@link #releaseDynamic}). */
+    static ResourceLocation registerDynamic(String name, NativeImage image) {
+        ResourceLocation location = new ResourceLocation(DmzBetterVisualForms.TEXTURE_NAMESPACE, "dynamic/" + name);
+        Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(image));
+        DYNAMIC_TEXTURES.add(location);
+        return location;
+    }
+
+    static void releaseDynamic(ResourceLocation location) {
+        if (DYNAMIC_TEXTURES.remove(location)) Minecraft.getInstance().getTextureManager().release(location);
     }
 
     /** Textura do perfil para esta peca; se o perfil nao tem a peca, vale a original do DMZ. */
@@ -138,6 +170,7 @@ public final class ArmorBlender {
         FAILED.clear();
         FadeTracker.clear();
         DissolveParticles.clear();
+        DamagedBridge.clear();
         ArmorContext.reset();
     }
 
@@ -288,6 +321,11 @@ public final class ArmorBlender {
     }
 
     static NativeImage read(ResourceLocation location) throws IOException {
+        if (location.getPath().startsWith("dynamic/")) {
+            // texturas geradas (nossas ou do addon Damaged Clothes) nao estao nos resource packs
+            NativeImage copy = DamagedBridge.copyOfDynamic(location);
+            if (copy != null) return copy;
+        }
         try (InputStream in = Minecraft.getInstance().getResourceManager().open(location)) {
             return NativeImage.read(in);
         }

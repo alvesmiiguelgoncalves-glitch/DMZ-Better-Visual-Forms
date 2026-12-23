@@ -186,6 +186,7 @@ public final class DissolveParticles {
         } catch (Exception e) {
             DmzBetterVisualForms.LOGGER.warn("Nao foi possivel preparar as particulas de {}.", from, e);
         }
+        if (BURSTS.size() > 512) BURSTS.clear();   // as texturas rasgadas mudam a cada passo: nao deixa crescer sem fim
         BURSTS.put(key, result);
         return result;
     }
