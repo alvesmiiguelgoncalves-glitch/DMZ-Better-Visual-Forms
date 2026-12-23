@@ -58,6 +58,7 @@ public final class SsjArmorConfig {
     public static final ForgeConfigSpec.EnumValue<EyeMode> UNCONTROLLED_EYES;
     public static final ForgeConfigSpec.IntValue UNCONTROLLED_EYES_SECONDS;
     public static final ForgeConfigSpec.BooleanValue EYE_FLICKER;
+    public static final ForgeConfigSpec.BooleanValue FLOATING_ROCKS;
     public static final ForgeConfigSpec.BooleanValue ENABLED;
     public static final ForgeConfigSpec.BooleanValue DISSOLVE_PARTICLES;
     public static final ForgeConfigSpec.IntValue DISSOLVE_PARTICLE_COUNT;
@@ -156,6 +157,10 @@ public final class SsjArmorConfig {
         EYE_FLICKER = builder
                 .comment("Cor do olho piscando entre a cor antiga e a nova ao se transformar numa forma de Olhos Descontrolados.")
                 .define("uncontrolledEyesFlicker", true);
+
+        FLOATING_ROCKS = builder
+                .comment("Pedras que sobem ao carregar ki (particulas do DMZ). false = remove.")
+                .define("floatingRocks", true);
 
         OOZARU_TEAR_CLOTHES = builder
                 .comment("Ao virar Oozaru a roupa inteira se rasga (dissolve + particulas), menos as armaduras saiyajins.")

@@ -40,5 +40,6 @@
   "gui.dragonminez.config.bvf.outlines.always": "Always On",
   "gui.dragonminez.config.bvf.eyes.disabled": "Disabled",
   "gui.dragonminez.config.bvf.eyes.temporary": "Temporary",
-  "gui.dragonminez.config.bvf.eyes.always": "Always On"
+  "gui.dragonminez.config.bvf.eyes.always": "Always On",
+  "gui.dragonminez.config.bvfRocks": "Rocks While Charging Ki"
 }

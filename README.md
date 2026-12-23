@@ -284,6 +284,13 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 - **Tecla da aura** (Controles, padrão `Y`): com aura aparecendo (permanente, do Estado de Aura ou de uma tecla anterior) ela some até a próxima transformação. Sem aura: `ALWAYS` liga a aura permanente (a mesma da roda de utilidades, precisa do Controle de Ki), `TEMPORARY` mostra por `auraStateSeconds` (10 s) e `DISABLED` por `auraKeyDisabledSeconds` (5 s). Enquanto carrega ki a tecla não faz nada.
 - **Munhequeira:** as 4 linhas de baixo dos braços deixaram de ter a altura como critério na transição; agora somem espalhadas, como o resto, e não todas no final.
 
+## 2.17.2
+
+- **Contorno, tremor (causa real)**: no shader do DMZ o padrao das chamas depende do raio e da intensidade do fogo; qualquer mudanca deles (mesmo suave) faz o fogo "nadar". A suavizacao da 2.17.1 foi removida. Agora raio/fogo/modo trocam de uma vez e a transicao e feita por cores, brilho do corpo e opacidade.
+- **Contorno ao voltar para a base**: o contorno da forma anterior desvanece (~0,8 s). Saindo da base ele aparece conforme a carga (lenta) ou em ~1 s (instantanea).
+- **Olhos Descontrolados**: sem piscar na transformacao instantanea; ao fim da transformacao lenta a onda se firma na cor descontrolada e volta ao olho comum aos poucos (~1,5 s); o modo Temporario tambem volta em ~1,5 s.
+- **Pedras ao Carregar Ki**: nova opcao no menu Visuais (toml `floatingRocks`) para remover as pedras que sobem ao carregar ki.
+
 ## 2.17.1
 
 - **F4**: com o contorno "dormindo" o F4 ligava o efeito e aparecia uma mancha na tela (so em primeira pessoa). Agora o F4 nao liga o efeito enquanto ninguem tem contorno. / F4 no longer wakes the sleeping outline shader (it drew a stale blotch).

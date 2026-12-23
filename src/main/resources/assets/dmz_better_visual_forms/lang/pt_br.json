@@ -40,5 +40,6 @@
   "gui.dragonminez.config.bvf.outlines.always": "Sempre Ativo",
   "gui.dragonminez.config.bvf.eyes.disabled": "Desativado",
   "gui.dragonminez.config.bvf.eyes.temporary": "Temporário",
-  "gui.dragonminez.config.bvf.eyes.always": "Sempre Ligado"
+  "gui.dragonminez.config.bvf.eyes.always": "Sempre Ligado",
+  "gui.dragonminez.config.bvfRocks": "Pedras ao Carregar Ki"
 }

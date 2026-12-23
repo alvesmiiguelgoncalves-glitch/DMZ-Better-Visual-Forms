@@ -37,6 +37,7 @@ public final class VisualEvents {
         long seen;
         /** Peso dos Olhos Descontrolados (0 = olho comum, 1 = descontrolado); sobe na hora e desce devagar. */
         float eyeWeight;
+        long eyeChargeTick = Long.MIN_VALUE;
     }
 
     private static final Map<Integer, PlayerState> STATES = new HashMap<>();
@@ -270,8 +271,21 @@ public final class VisualEvents {
                 target = hold ? 1.0f : 0.0f;
             }
         }
-        // para o olho descontrolado: na hora; de volta ao comum: devagar (~3 s)
-        state.eyeWeight = target >= state.eyeWeight ? target : Math.max(target, state.eyeWeight - 1.0f / 60.0f);
+        // para o olho descontrolado: na hora; de volta ao comum: devagar (~1,5 s)
+        state.eyeWeight = target >= state.eyeWeight ? target : Math.max(target, state.eyeWeight - 1.0f / 30.0f);
+    }
+
+    /** Marca que este jogador esta em transformacao lenta com olhos que piscam (para o fim gradual da onda). */
+    public static void noteEyeCharge(Player player) {
+        PlayerState state = player == null ? null : STATES.get(player.getId());
+        if (state != null && player.level() != null) state.eyeChargeTick = player.level().getGameTime();
+    }
+
+    /** Ticks desde o fim da ultima transformacao lenta com olhos que piscam (muito grande se nao houve). */
+    public static long ticksSinceEyeCharge(Player player) {
+        PlayerState state = player == null ? null : STATES.get(player.getId());
+        if (state == null || state.eyeChargeTick == Long.MIN_VALUE) return Long.MAX_VALUE;
+        return Math.max(0L, player.level().getGameTime() - state.eyeChargeTick);
     }
 
     /** Peso (0..1) dos Olhos Descontrolados deste jogador. Menus/previas: so no modo ALWAYS. */

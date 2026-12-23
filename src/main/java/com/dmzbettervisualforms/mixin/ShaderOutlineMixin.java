@@ -3,7 +3,7 @@ package com.dmzbettervisualforms.mixin;
 import com.dmzbettervisualforms.client.VisualEvents;
 import com.dmzbettervisualforms.util.OutlineBlend;
 import com.dmzbettervisualforms.util.OutlineMerge;
-import com.dmzbettervisualforms.util.OutlineSmooth;
+import com.dmzbettervisualforms.util.OutlineBloomAlpha;
 import com.dragonminez.common.stats.character.Character;
 import com.dragonminez.common.util.TransformationsHelper;
 import com.dragonminez.common.stats.extras.ActionMode;
@@ -64,12 +64,18 @@ public abstract class ShaderOutlineMixin {
     private static void applyUniform(EffectInstance effect, String uniformName, float value) {
     }
 
-    /** Valores numericos suavizados por quadro (acaba o "tremor" ao trocar de forma). */
+    /**
+     * Opacidade do contorno (aparecer/sumir na transformacao): multiplica as forcas de brilho do shader. Raio e fogo
+     * nao podem ser animados, pois o padrao das chamas depende deles (o fogo "nadava" na tela).
+     */
     @Redirect(method = "applyRuntimeUniforms", remap = false,
             at = @At(value = "INVOKE", remap = false,
                     target = "Lcom/dragonminez/client/render/shader/TransformationPostShaderManager;applyUniform(Lnet/minecraft/client/renderer/EffectInstance;Ljava/lang/String;F)V"))
-    private static void dmzfo$smoothUniform(EffectInstance effect, String name, float value) {
-        applyUniform(effect, name, OutlineSmooth.smoothed(name) ? OutlineSmooth.filter(effect, name, value) : value);
+    private static void dmzfo$alphaUniform(EffectInstance effect, String name, float value) {
+        float a = OutlineBlend.alpha();
+        boolean scaled = "BloomStrength".equals(name) || "GlowStrength".equals(name) || "BodyGlow".equals(name);
+        applyUniform(effect, name, scaled ? value * a : value);
+        if ("BodyGlow".equals(name)) OutlineBloomAlpha.apply(effect, a); // so o passe de composicao chama BodyGlow
     }
 
     /**
@@ -82,14 +88,24 @@ public abstract class ShaderOutlineMixin {
     private static FormConfig.FormData dmzfo$growIn(Character character) {
         FormConfig.FormData real = character.getActiveFormData();
         try {
-            if (real != null && real.getOutlineShader().isEnabled()) return real;
             Player player = OutlineMerge.current() instanceof Player p ? p : null;
             if (player == null) return real;
+            if (real != null && real.getOutlineShader().isEnabled()) {
+                OutlineBlend.remember(player.getUUID(), real);
+                return real;
+            }
             StatsData stats = StatsProvider.get(StatsCapability.INSTANCE, player).orElse(null);
-            if (stats == null || !stats.getStatus().isActionCharging()) return real;
-            if (stats.getStatus().getSelectedAction() != ActionMode.FORM || character.hasActiveStackForm()) return real;
-            FormConfig.FormData next = TransformationsHelper.presentNextForm(stats);
+            if (stats == null) return real;
+            FormConfig.FormData next = null;
+            if (stats.getStatus().isActionCharging() && stats.getStatus().getSelectedAction() == ActionMode.FORM && !character.hasActiveStackForm()) {
+                next = TransformationsHelper.presentNextForm(stats);
+            }
             if (next != null && next.getOutlineShader().isEnabled() && FormVisualTransition.chargeFactor(stats) > 0.0f) return next;
+            if (next == null) {
+                // voltou para a base: o contorno da forma anterior desvanece em vez de sumir de uma vez
+                FormConfig.FormData ghost = OutlineBlend.ghost(player.getUUID());
+                if (ghost != null) return ghost;
+            }
         } catch (RuntimeException | LinkageError ignored) {
         }
         return real;

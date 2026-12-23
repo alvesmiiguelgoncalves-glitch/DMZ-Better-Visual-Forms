@@ -68,7 +68,7 @@ public final class OutlineBlend {
         Values target;
         Values shown;
         long start;
-        long duration = MILLIS;
+        long fadeInStart;
         long seen;
     }
 
@@ -77,59 +77,123 @@ public final class OutlineBlend {
     private OutlineBlend() {
     }
 
+    private static final long FADE_OUT_MILLIS = 800L;
+    private static final long FADE_IN_MILLIS = 1000L;
+
+    /** Opacidade (0..1) do contorno do jogador local; multiplica as forcas de brilho do shader (nao mexe no raio nem no fogo). */
+    private static volatile float alpha = 1.0f;
+    private static volatile long alphaTime;
+
+    private static final class Ghost {
+        FormConfig.FormData form;
+        long lastReal;
+    }
+
+    private static final Map<UUID, Ghost> GHOSTS = new HashMap<>();
+
+    public static float alpha() {
+        return System.currentTimeMillis() - alphaTime > 400L ? 1.0f : alpha;
+    }
+
+    /** A forma ativa tem contorno: guarda para poder desvanecer quando voltar a base. */
+    public static void remember(UUID id, FormConfig.FormData form) {
+        Ghost g = GHOSTS.computeIfAbsent(id, k -> new Ghost());
+        g.form = form;
+        g.lastReal = System.currentTimeMillis();
+    }
+
+    /** A ultima forma com contorno, enquanto ainda esta desvanecendo (senao null). */
+    public static FormConfig.FormData ghost(UUID id) {
+        Ghost g = GHOSTS.get(id);
+        if (g == null || g.form == null) return null;
+        return System.currentTimeMillis() - g.lastReal < FADE_OUT_MILLIS ? g.form : null;
+    }
+
+    /**
+     * O raio e a intensidade do fogo entram direto nas coordenadas do ruido das chamas no shader do DMZ: qualquer
+     * mudanca continua deles faz o fogo "nadar" pela tela (era o tremor). Por isso aqui so as cores e o brilho do corpo
+     * mudam aos poucos; raio, fogo e modo trocam de uma vez. O aparecer/sumir e feito pela opacidade (ver {@link #alpha()}).
+     */
     public static FormConfig.FormData.OutlineShaderConfig blend(FormConfig.FormData.OutlineShaderConfig cfg, @Nullable Entity entity) {
         try {
             if (entity == null) return cfg;
             StatsData stats = StatsProvider.get(StatsCapability.INSTANCE, entity).orElse(null);
             if (stats == null) return cfg;
             long now = System.currentTimeMillis();
+            boolean local = net.minecraft.client.Minecraft.getInstance().player == entity;
+            var character = stats.getCharacter();
             Values current = Values.of(cfg);
 
-            // transformacao lenta: do contorno atual para o da proxima forma
-            Values wanted = current;
             FormConfig.FormData next = null;
             if (stats.getStatus().isActionCharging()) {
                 ActionMode action = stats.getStatus().getSelectedAction();
                 if (action == ActionMode.STACK) next = TransformationsHelper.presentNextStackForm(stats);
-                else if (action == ActionMode.FORM && !stats.getCharacter().hasActiveStackForm()) next = TransformationsHelper.presentNextForm(stats);
+                else if (action == ActionMode.FORM && !character.hasActiveStackForm()) next = TransformationsHelper.presentNextForm(stats);
             }
-            var activeNow = stats.getCharacter().getActiveFormData();
+            var activeNow = character.getActiveFormData();
             boolean hadOutline = activeNow != null && activeNow.getOutlineShader().isEnabled();
-            if (next != null && next.getOutlineShader().isEnabled()) {
+            var stackNow = character.getActiveStackFormData();
+            boolean stackOutline = stackNow != null && stackNow.getOutlineShader().isEnabled();
+            boolean nextOutline = next != null && next.getOutlineShader().isEnabled();
+
+            float outAlpha = 1.0f;
+            Values wanted = current;
+            if (nextOutline && FormVisualTransition.chargeFactor(stats) > 0.0f) {
                 float factor = FormVisualTransition.chargeFactor(stats);
-                if (factor > 0.0f) {
-                    // sem contorno antes (forma base): o da proxima forma cresce com o progresso da carga
-                    wanted = hadOutline ? Values.lerp(current, Values.of(next.getOutlineShader()), factor) : scaled(current, factor);
+                if (hadOutline) {
+                    // forma com contorno -> outra: so as cores vao para as da proxima; raio/fogo trocam ao terminar
+                    Values n = Values.of(next.getOutlineShader());
+                    wanted = Values.lerp(current, current, 0.0f);
+                    wanted.primary = mix(current.primary, n.primary, factor);
+                    wanted.secondary = mix(current.secondary, n.secondary, factor);
+                    wanted.glow = current.glow + (n.glow - current.glow) * factor;
+                } else {
+                    // saindo de sem contorno: o da proxima forma aparece com o progresso da carga
+                    outAlpha = smooth(factor);
                 }
+            } else if (!hadOutline && !stackOutline && next == null) {
+                // voltou para a base: o contorno da forma anterior (fantasma) desvanece
+                Ghost g = GHOSTS.get(entity.getUUID());
+                long elapsed = g == null ? FADE_OUT_MILLIS : now - g.lastReal;
+                outAlpha = 1.0f - smooth(Math.min(1.0f, elapsed / (float) FADE_OUT_MILLIS));
             }
 
             Track track = TRACKS.computeIfAbsent(entity.getUUID(), id -> new Track());
             boolean fresh = track.shown == null || now - track.seen > STALE_MILLIS;
             if (fresh) {
-                // acabou de transformar (instantanea) saindo de sem contorno: cresce em vez de aparecer
-                boolean growing = next == null && VisualEvents.ticksSinceTransform(entity instanceof Player p ? p : null) < 20L;
-                track.from = growing ? scaled(wanted, 0.0f) : null;
+                // contorno que acabou de aparecer numa transformacao instantanea: aparece aos poucos
+                boolean appearing = next == null && hadOutline
+                        && VisualEvents.ticksSinceTransform(entity instanceof Player p ? p : null) < 20L;
+                track.fadeInStart = appearing ? now : 0L;
+                track.from = null;
                 track.target = wanted;
-                track.shown = track.from != null ? track.from : wanted;
-                track.start = now;
-                track.duration = growing ? MILLIS * 2 : MILLIS;
+                track.shown = wanted;
             } else if (!wanted.same(track.target)) {
-                // durante a carga o alvo muda a cada tick de proposito: segue direto; so troca "de verdade" ganha tempo
-                boolean charging = next != null;
+                // troca "de verdade" (nao a carga, que muda a cada tick): cores e brilho mudam em MILLIS ms
+                boolean charging = nextOutline;
                 track.from = charging ? null : track.shown;
                 track.target = wanted;
                 track.start = now;
-                track.duration = MILLIS;
             }
             track.seen = now;
+            if (track.fadeInStart != 0L) {
+                float t = (now - track.fadeInStart) / (float) FADE_IN_MILLIS;
+                if (t >= 1.0f) track.fadeInStart = 0L;
+                else outAlpha = Math.min(outAlpha, smooth(t));
+            }
+            if (local) {
+                alpha = outAlpha;
+                alphaTime = now;
+            }
 
-            Values out;
-            if (track.from == null) {
-                out = wanted;
-            } else {
-                float t = Math.min(1.0f, (now - track.start) / (float) track.duration);
-                t = t * t * (3.0f - 2.0f * t);
-                out = Values.lerp(track.from, wanted, t);
+            Values out = wanted;
+            if (track.from != null) {
+                float t = Math.min(1.0f, (now - track.start) / (float) MILLIS);
+                out = Values.lerp(track.from, wanted, smooth(t));
+                // raio, fogo e modo: ja os do alvo (nao interpolar)
+                out.thickness = wanted.thickness;
+                out.fire = wanted.fire;
+                out.mode = wanted.mode;
                 if (t >= 1.0f) track.from = null;
             }
             track.shown = out;
@@ -143,12 +207,9 @@ public final class OutlineBlend {
         }
     }
 
-    private static Values scaled(Values v, float f) {
-        Values o = Values.lerp(v, v, 0.0f);
-        o.thickness = v.thickness * f;
-        o.fire = v.fire * f;
-        o.glow = v.glow * f;
-        return o;
+    private static float smooth(float t) {
+        t = Math.max(0.0f, Math.min(1.0f, t));
+        return t * t * (3.0f - 2.0f * t);
     }
 
     public static void clear() {

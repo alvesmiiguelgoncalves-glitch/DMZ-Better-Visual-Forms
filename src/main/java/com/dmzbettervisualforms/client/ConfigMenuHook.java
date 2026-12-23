@@ -22,6 +22,7 @@ public final class ConfigMenuHook {
     public static final String KEY_HINTS = "config.bvfKeyHints";
     public static final String KEY_OUTLINES = "config.bvfOutlines";
     public static final String KEY_EYES = "config.bvfEyes";
+    public static final String KEY_ROCKS = "config.bvfRocks";
     private static final String DMZ_OUTLINES = "config.transformationOutlines";
 
     private static boolean failedOnce;
@@ -78,6 +79,12 @@ public final class ConfigMenuHook {
                 SsjArmorConfig.save();
             };
             number.invoke(screen, visuals, KEY_EYES, typeInt, (float) SsjArmorConfig.UNCONTROLLED_EYES.get().ordinal(), 0.0f, 2.0f, eyesSetter);
+
+            Consumer<Boolean> rocksSetter = v -> {
+                SsjArmorConfig.FLOATING_ROCKS.set(v);
+                SsjArmorConfig.save();
+            };
+            toggle.invoke(screen, visuals, KEY_ROCKS, SsjArmorConfig.FLOATING_ROCKS.get(), rocksSetter);
 
             // "Contornos de Transformacao": o liga/desliga do DMZ vira um seletor Desativado / Reduzido / Sempre Ativo (no mesmo lugar)
             Consumer<Float> outlineSetter = v -> {

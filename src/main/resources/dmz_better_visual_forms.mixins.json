@@ -44,7 +44,8 @@
     "GameRendererAccessor",
     "GameRendererKeepEffectMixin",
     "OutlineShaderKeepLoadedMixin",
-    "EyeColorMixin"
+    "EyeColorMixin",
+    "FloatingRocksMixin"
   ],
   "server": [],
   "injectors": {
