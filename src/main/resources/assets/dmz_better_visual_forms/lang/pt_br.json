@@ -21,6 +21,7 @@
   "key.dmz_better_visual_forms.aura_key": "Ligar/desligar a aura",
   "message.dmz_better_visual_forms.aura_key_on": "Aura ligada",
   "message.dmz_better_visual_forms.aura_key_off": "Aura desligada",
+  "gui.dmz_better_visual_forms.tints.off": "Desativar tints (usar as cores originais do cabelo e da pelagem)",
   "gui.dmz_better_visual_forms.fur.hair": "Utilizar cor do cabelo para a pelagem",
   "gui.dragonminez.config.bvfAuraKey": "Estado de Aura Ativa",
   "gui.dragonminez.config.bvfAuraCharge": "Aura ao Carregar Ataques",

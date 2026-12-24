@@ -161,6 +161,7 @@ public final class FormOptions {
         try {
             if (!localOwner || current == null || original == null) return current;
             if (!look.hasForm() || look.formData() != original || !PlayerVisuals.isSsj4Gt(original)) return current;
+            if (PlayerVisuals.tintsOff()) return null; // "Desativar tints": cabelo e cauda sem tint
             String color = PlayerVisuals.custom(PlayerVisuals.KEY_HAIR_TINT);
             if (color == null) return current;
             FormOptionsAccess access = of(current);

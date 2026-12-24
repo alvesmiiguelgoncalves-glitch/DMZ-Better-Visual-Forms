@@ -47,7 +47,8 @@
     "EyeColorMixin",
     "FloatingRocksMixin",
     "FurTailPartsMixin",
-    "FurTailBodyMixin"
+    "FurTailBodyMixin",
+    "NewCharacterResetsVisualsMixin"
   ],
   "server": [],
   "injectors": {

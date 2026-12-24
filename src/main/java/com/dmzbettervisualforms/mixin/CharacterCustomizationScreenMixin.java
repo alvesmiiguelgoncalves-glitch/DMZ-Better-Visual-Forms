@@ -16,6 +16,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -69,25 +70,38 @@ public abstract class CharacterCustomizationScreenMixin extends Screen {
         bvf$furControls(top);
     }
 
-    /** Pelagem do SSJ4 (GT): caixa de cor (tint 0.2) + quadradinho preto "usar a cor do cabelo" (marca de selecao quando ligado). */
+    /**
+     * Pelagem do SSJ4 (GT): caixa de cor (tint 0.2) + dois quadradinhos pretos: "usar a cor do cabelo na pelagem" e
+     * "desativar os tints" (cores originais do cabelo e da pelagem). Marca de selecao quando ligados.
+     */
     private void bvf$furControls(int top) {
         addRenderableWidget(createColorButton(BVF$LEFT_X + 102, top + 10, "bvf:furTint"));
-        Button box = new Button(BVF$LEFT_X + 126, top + 13, 14, 14, Component.empty(), b -> {
-            PlayerVisuals.set(PlayerVisuals.KEY_FUR_MODE, PlayerVisuals.furFromHair() ? "red" : "hair");
-        }, supplier -> supplier.get()) {
+        addRenderableWidget(bvf$checkbox(BVF$LEFT_X + 126, top + 10, "gui.dmz_better_visual_forms.fur.hair",
+                PlayerVisuals::furFromHair,
+                () -> PlayerVisuals.set(PlayerVisuals.KEY_FUR_MODE, PlayerVisuals.furFromHair() ? "red" : "hair")));
+        addRenderableWidget(bvf$checkbox(BVF$LEFT_X + 126, top + 21, "gui.dmz_better_visual_forms.tints.off",
+                PlayerVisuals::tintsOff,
+                () -> PlayerVisuals.set(PlayerVisuals.KEY_TINTS_OFF, PlayerVisuals.tintsOff() ? "0" : "1")));
+    }
+
+    private static Button bvf$checkbox(int x, int y, String tooltipKey, java.util.function.BooleanSupplier checked, Runnable toggle) {
+        Button box = new Button(x, y, 10, 10, Component.empty(), b -> toggle.run(), supplier -> supplier.get()) {
             @Override
             public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-                int x = getX();
-                int y = getY();
-                g.fill(x - 1, y - 1, x + width + 1, y + height + 1, isHoveredOrFocused() ? 0xFFFFFFFF : 0xFF808080);
-                g.fill(x, y, x + width, y + height, 0xFF000000);
-                if (PlayerVisuals.furFromHair()) {
-                    g.drawCenteredString(Minecraft.getInstance().font, "\u2714", x + width / 2 + 1, y + 3, 0xFFFFFFFF);
+                int bx = getX();
+                int by = getY();
+                g.fill(bx - 1, by - 1, bx + width + 1, by + height + 1, isHoveredOrFocused() ? 0xFFFFFFFF : 0xFF808080);
+                g.fill(bx, by, bx + width, by + height, 0xFF000000);
+                if (checked.getAsBoolean()) {
+                    g.fill(bx + 2, by + 5, bx + 4, by + 7, 0xFFFFFFFF);
+                    g.fill(bx + 4, by + 6, bx + 5, by + 8, 0xFFFFFFFF);
+                    g.fill(bx + 5, by + 4, bx + 6, by + 6, 0xFFFFFFFF);
+                    g.fill(bx + 6, by + 2, bx + 8, by + 4, 0xFFFFFFFF);
                 }
             }
         };
-        box.setTooltip(Tooltip.create(Component.translatable("gui.dmz_better_visual_forms.fur.hair")));
-        addRenderableWidget(box);
+        box.setTooltip(Tooltip.create(Component.translatable(tooltipKey)));
+        return box;
     }
 
     // ---- Olhos -----------------------------------------------------------------------------------------------------
@@ -103,12 +117,24 @@ public abstract class CharacterCustomizationScreenMixin extends Screen {
                 previewFormIndex = 0;
                 refreshScreenWidgets();
             }));
-            // o botao "copiar olho 1 para o olho 2" mexeria nos olhos base: nao serve nesta pagina
+            // o botao "copiar olho 1 para o olho 2" do DMZ mexeria nos olhos base: troca por um que copia a cor do SSJ4 (GT)
             for (GuiEventListener child : List.copyOf(children())) {
                 if (child instanceof CustomTextureButton button && button.getX() == BVF$LEFT_X + 65 && button.getWidth() == 10) {
                     removeWidget(button);
                 }
             }
+            addRenderableWidget(new CustomTextureButton.Builder()
+                    .position(BVF$LEFT_X + 65, top + 15)
+                    .size(10, 10)
+                    .texture(ResourceLocation.fromNamespaceAndPath("dragonminez", "textures/gui/buttons/characterbuttons.png"))
+                    .textureCoords(102, 0, 102, 10)
+                    .textureSize(10, 10)
+                    .message(Component.empty())
+                    .onPress(btn -> {
+                        PlayerVisuals.set(PlayerVisuals.KEY_EYE2, PlayerVisuals.shown(PlayerVisuals.KEY_EYE1, character.getRace(), character.getEye1Color()));
+                        bvf$refreshEyeButton("eye2Color", PlayerVisuals.KEY_EYE2);
+                    })
+                    .build());
             bvf$refreshEyeButton("eye1Color", PlayerVisuals.KEY_EYE1);
             bvf$refreshEyeButton("eye2Color", PlayerVisuals.KEY_EYE2);
         } else {

@@ -17,7 +17,7 @@ public final class FurFx {
 
     /** O jogador personalizou a pelagem? */
     public static boolean customized() {
-        return PlayerVisuals.furFromHair() || PlayerVisuals.customRgb(PlayerVisuals.KEY_FUR_TINT) != null;
+        return PlayerVisuals.furFromHair() || (!PlayerVisuals.tintsOff() && PlayerVisuals.customRgb(PlayerVisuals.KEY_FUR_TINT) != null);
     }
 
     /** Cor da pelagem personalizada a partir da cor original do jogo (so a chave ssj4gt). */
@@ -26,7 +26,7 @@ public final class FurFx {
         if (PlayerVisuals.furFromHair() && stats.getCharacter() != null) {
             color = FormVisualTransition.color(stats, stats.getCharacter().getRgbHairColor(), HelmetFormLook.hair(stats));
         }
-        float[] tint = PlayerVisuals.customRgb(PlayerVisuals.KEY_FUR_TINT);
+        float[] tint = PlayerVisuals.tintsOff() ? null : PlayerVisuals.customRgb(PlayerVisuals.KEY_FUR_TINT);
         if (tint != null && color != null) {
             float k = PlayerVisuals.FUR_TINT_INTENSITY;
             float[] out = color.clone();

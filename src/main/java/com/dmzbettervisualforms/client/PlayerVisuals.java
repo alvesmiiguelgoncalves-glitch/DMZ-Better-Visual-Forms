@@ -54,7 +54,8 @@ public final class PlayerVisuals {
     }
 
     public static boolean isSsj4Gt(@Nullable FormConfig.FormData data) {
-        return data != null && "ssj4gt".equalsIgnoreCase(data.getCustomModel());
+        return data != null && "ssj4gt".equalsIgnoreCase(data.getCustomModel())
+                && !com.dragonminez.common.util.lists.GlindForms.ABSORPTION.equalsIgnoreCase(data.getName()); // Absorcao do Glind nao e o SSJ4 GT
     }
 
     public static boolean isLocal(@Nullable StatsData stats) {
@@ -99,12 +100,25 @@ public final class PlayerVisuals {
 
     public static final String KEY_FUR_MODE = "ssj4.furMode";
     public static final String KEY_FUR_TINT = "ssj4gt.furTint";
+    public static final String KEY_TINTS_OFF = "ssj4gt.tintsOff";
     /** Intensidade do tint da pelagem (a mesma do tint do cabelo do SSJ4 GT). */
     public static final float FUR_TINT_INTENSITY = 0.2f;
 
     /** A pelagem do SSJ4 usa a cor do cabelo (em vez do vermelho da forma)? */
     public static boolean furFromHair() {
-        return "hair".equals(custom(KEY_FUR_MODE));
+        return "hair".equalsIgnoreCase(custom(KEY_FUR_MODE));
+    }
+
+    /** "Desativar tints": cabelo e pelagem do SSJ4 GT sem nenhum tint (cores originais). */
+    public static boolean tintsOff() {
+        return "1".equals(custom(KEY_TINTS_OFF));
+    }
+
+    /** Apaga as escolhas do jogador local neste mundo (ao criar um personagem novo). */
+    public static synchronized void clearAll() {
+        load();
+        String prefix = scoped("");
+        if (VALUES.keySet().removeIf(k -> k.startsWith(prefix))) save();
     }
 
     public static synchronized void set(String key, String hex) {

@@ -336,3 +336,10 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 
 ## 2.18.1
 - Corrigido erro de compilacao na Customizacao (quadradinho da pelagem).
+
+## 2.18.2
+- Customização do SSJ4 (GT), aba Cabelo: ordem cabelo / tint do cabelo / tint da pelagem, e dois quadradinhos menores: "Utilizar cor do cabelo para a pelagem" e "Desativar tints" (cabelo e pelagem sem tint, cores originais).
+- Aba Olhos do SSJ4 (GT): botão "=" entre os dois olhos (copia a cor do olho 1 para o olho 2).
+- A forma Absorção do Glind não é mais tratada como SSJ4 (GT) na Customização (olhos, tint, pelagem).
+- Ao criar um personagem novo (tela de escolha de raça), as escolhas de customização do SSJ4 (GT) são apagadas.
+- Olhos descontrolados: o branco não passa mais pela mistura gradual de cores (só o olho da forma faz essa transição); a piscada agora é seca.

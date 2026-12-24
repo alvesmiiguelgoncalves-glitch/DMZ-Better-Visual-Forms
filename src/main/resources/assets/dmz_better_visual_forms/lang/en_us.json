@@ -21,6 +21,7 @@
   "key.dmz_better_visual_forms.aura_key": "Toggle aura",
   "message.dmz_better_visual_forms.aura_key_on": "Aura on",
   "message.dmz_better_visual_forms.aura_key_off": "Aura off",
+  "gui.dmz_better_visual_forms.tints.off": "Disable tints (use the original hair and fur colors)",
   "gui.dmz_better_visual_forms.fur.hair": "Use hair color for fur",
   "gui.dragonminez.config.bvfAuraKey": "Active Aura State",
   "gui.dragonminez.config.bvfAuraCharge": "Aura While Charging Attacks",
