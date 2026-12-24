@@ -74,7 +74,7 @@ public abstract class CharacterCustomizationScreenMixin extends Screen {
         addRenderableWidget(createColorButton(BVF$LEFT_X + 102, top + 10, "bvf:furTint"));
         Button box = new Button(BVF$LEFT_X + 126, top + 13, 14, 14, Component.empty(), b -> {
             PlayerVisuals.set(PlayerVisuals.KEY_FUR_MODE, PlayerVisuals.furFromHair() ? "red" : "hair");
-        }, Button.DEFAULT_NARRATION) {
+        }, supplier -> supplier.get()) {
             @Override
             public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
                 int x = getX();

@@ -333,3 +333,6 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 - Olhos descontrolados: a cor é sempre branca (removidos `uncontrolledEye1Color`/`uncontrolledEye2Color`). Entre duas formas com `uncontrolledEyes: "always"` (ex.: SSJ Híbrido → Full Power) os olhos não piscam mais; Grade 3 / Rage continuam com a transição.
 - DMZ Blink: olhos angulares enquanto carrega Ki ou se transforma (qualquer forma); no voo etc. segue a regra normal.
 - Pelagem SSJ4 (GT): só muda o GT (Daima intacto), a cauda acompanha, tint 0.2 e quadradinho "Utilizar cor do cabelo para a pelagem". Os botões antigos (Vermelha/Cor do cabelo e brilho) foram removidos.
+
+## 2.18.1
+- Corrigido erro de compilacao na Customizacao (quadradinho da pelagem).
