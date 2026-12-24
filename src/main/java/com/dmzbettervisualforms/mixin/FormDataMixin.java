@@ -46,8 +46,6 @@ public abstract class FormDataMixin implements FormOptionsAccess {
     /** Olhos Descontrolados (ex.: SSJ Grade 3 com olho branco). eye1Color/eye2Color da forma continuam sendo o olho comum. */
     @Unique private String uncontrolledEyes = "false";
     @Unique private Boolean uncontrolledEyesOnTransform = false;
-    @Unique private String uncontrolledEye1Color = "#FFFFFF";
-    @Unique private String uncontrolledEye2Color = "#FFFFFF";
 
     // ---- caches (transient: never written to JSON) ----
     @Unique private transient float[] dmzfo$scleraRgbCache;
@@ -168,18 +166,6 @@ public abstract class FormDataMixin implements FormOptionsAccess {
     @Override
     public boolean dmzfo$uncontrolledOnTransform() {
         return Boolean.TRUE.equals(uncontrolledEyesOnTransform);
-    }
-
-    @Override
-    @Nullable
-    public float[] dmzfo$uncontrolledEye1Rgb() {
-        return dmzfo$parse(uncontrolledEye1Color == null || uncontrolledEye1Color.isBlank() ? "#FFFFFF" : uncontrolledEye1Color.trim());
-    }
-
-    @Override
-    @Nullable
-    public float[] dmzfo$uncontrolledEye2Rgb() {
-        return dmzfo$parse(uncontrolledEye2Color == null || uncontrolledEye2Color.isBlank() ? "#FFFFFF" : uncontrolledEye2Color.trim());
     }
 
     @Override

@@ -13,7 +13,7 @@ import java.util.function.Function;
 
 /**
  * Olhos Descontrolados. Por forma:
- * - uncontrolledEyes "always": sempre com uncontrolledEye1Color/2 (forma totalmente descontrolada);
+ * - uncontrolledEyes "always": sempre branco (forma totalmente descontrolada);
  * - uncontrolledEyes true: olho descontrolado conforme o modo global (sempre / temporario / desativado), calmo = olho comum;
  * - uncontrolledEyesOnTransform true: na hora de se transformar a cor pisca (em onda) entre o olho comum e o descontrolado.
  * Com o modo global Desativado tudo isso fica desligado.
@@ -21,6 +21,8 @@ import java.util.function.Function;
 public final class EyeFx {
 
     private static final float RELEASE_TICKS = 30.0f;
+    /** Olho descontrolado = branco fixo. */
+    private static final float[] WHITE = {1.0f, 1.0f, 1.0f};
 
     private EyeFx() {
     }
@@ -64,11 +66,15 @@ public final class EyeFx {
             boolean use = minMode == 2 ? mode == 2 : mode >= 1;
             if (!use && withTransform) use = options.dmzfo$uncontrolledOnTransform();
             if (use) {
-                float[] unc = which == 1 ? options.dmzfo$uncontrolledEye1Rgb() : options.dmzfo$uncontrolledEye2Rgb();
-                if (unc != null) return unc;
+                return WHITE;
             }
         }
         return normal.apply(form);
+    }
+
+    private static boolean fully(FormConfig.FormData form) {
+        FormOptionsAccess options = FormOptions.of(form);
+        return options != null && options.dmzfo$uncontrolledMode() == 2;
     }
 
     private static boolean flickers(FormConfig.FormData form) {
@@ -86,6 +92,8 @@ public final class EyeFx {
         if (mc.level == null || player == null) return null;
         FormTransition.Charge charge = FormVisualTransition.charge(stats);
         if (charge != null && !charge.stack() && charge.factor() > 0.0f && flickers(charge.target())) {
+            // entre duas formas totalmente descontroladas (ex.: SSJ Hibrido -> Full Power) o olho segue branco, sem piscar
+            if (fully(charge.target()) && stats.getCharacter().hasActiveForm() && fully(stats.getCharacter().getActiveFormData())) return null;
             VisualEvents.noteEyeCharge(player);
             float f = charge.factor();
             float amp = Math.min(1.0f, f * 4.0f);

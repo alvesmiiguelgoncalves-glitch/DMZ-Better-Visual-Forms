@@ -98,34 +98,13 @@ public final class PlayerVisuals {
     }
 
     public static final String KEY_FUR_MODE = "ssj4.furMode";
-    public static final String KEY_FUR_LEVEL = "ssj4.furLevel";
-    public static final int FUR_MAX_LEVEL = 3;
+    public static final String KEY_FUR_TINT = "ssj4gt.furTint";
+    /** Intensidade do tint da pelagem (a mesma do tint do cabelo do SSJ4 GT). */
+    public static final float FUR_TINT_INTENSITY = 0.2f;
 
     /** A pelagem do SSJ4 usa a cor do cabelo (em vez do vermelho da forma)? */
     public static boolean furFromHair() {
         return "hair".equals(custom(KEY_FUR_MODE));
-    }
-
-    /** -3 (mais escura) .. +3 (mais clara); 0 = como o jogo. */
-    public static int furLevel() {
-        try {
-            String value = custom(KEY_FUR_LEVEL);
-            return value == null ? 0 : Math.max(-FUR_MAX_LEVEL, Math.min(FUR_MAX_LEVEL, Integer.parseInt(value.trim())));
-        } catch (NumberFormatException e) {
-            return 0;
-        }
-    }
-
-    /** Escurece (nivel negativo) ou clareia (positivo) uma cor RGB 0..1; o tom nao muda, so o brilho. */
-    public static float[] shade(float[] rgb, int level) {
-        if (rgb == null || rgb.length < 3 || level == 0) return rgb;
-        float k = Math.abs(level) * 0.15f;
-        float[] out = new float[rgb.length];
-        System.arraycopy(rgb, 0, out, 0, rgb.length);
-        for (int i = 0; i < 3; i++) {
-            out[i] = level < 0 ? rgb[i] * (1.0f - k) : rgb[i] + (1.0f - rgb[i]) * k;
-        }
-        return out;
     }
 
     public static synchronized void set(String key, String hex) {
@@ -138,6 +117,7 @@ public final class PlayerVisuals {
     public static String shown(String key, String race, String fallbackEye1) {
         String custom = custom(key);
         if (custom != null) return custom;
+        if (KEY_FUR_TINT.equals(key)) return "#FFFFFF";
         FormConfig.FormData form = ssj4GtForm(race);
         String value = "";
         if (form != null) {
@@ -149,6 +129,7 @@ public final class PlayerVisuals {
                 }
                 case KEY_EYE1 -> value = form.getEye1Color();
                 case KEY_EYE2 -> value = form.getEye2Color();
+                case KEY_FUR_TINT -> value = "#FFFFFF";
                 default -> {
                 }
             }

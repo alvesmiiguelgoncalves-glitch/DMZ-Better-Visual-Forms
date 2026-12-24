@@ -45,7 +45,9 @@
     "GameRendererKeepEffectMixin",
     "OutlineShaderKeepLoadedMixin",
     "EyeColorMixin",
-    "FloatingRocksMixin"
+    "FloatingRocksMixin",
+    "FurTailPartsMixin",
+    "FurTailBodyMixin"
   ],
   "server": [],
   "injectors": {

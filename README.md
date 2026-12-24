@@ -280,7 +280,7 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 
 ## 2.15.0
 
-- **Pelagem do SSJ4 (Customização, aba Cabelo, com o SSJ4 na prévia):** botões ao lado do painel esquerdo. "Pelagem: Vermelha" ou "Cor do cabelo", e brilho de −3 a +3 (mais escura / mais clara). Não há escolha livre de cor. Vale só para o jogador e o mundo atuais e para o SSJ4 de todos os modelos; a sombra da pelagem acompanha.
+- **Pelagem do SSJ4 (GT) (Customização, aba Cabelo, com o SSJ4 GT na prévia):** ao lado do tint do cabelo há uma caixa de cor de tint da pelagem (intensidade 0.2, como o cabelo) e um quadradinho preto: "Utilizar cor do cabelo para a pelagem" (marca de seleção quando ligado). Só o SSJ4 (GT); o Daima e o final não mudam. A cauda acompanha a pelagem. Vale só para o jogador e o mundo atuais.
 - **Tecla da aura** (Controles, padrão `Y`): com aura aparecendo (permanente, do Estado de Aura ou de uma tecla anterior) ela some até a próxima transformação. Sem aura: `ALWAYS` liga a aura permanente (a mesma da roda de utilidades, precisa do Controle de Ki), `TEMPORARY` mostra por `auraStateSeconds` (10 s) e `DISABLED` por `auraKeyDisabledSeconds` (5 s). Enquanto carrega ki a tecla não faz nada.
 - **Munhequeira:** as 4 linhas de baixo dos braços deixaram de ter a altura como critério na transição; agora somem espalhadas, como o resto, e não todas no final.
 
@@ -299,7 +299,6 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 - **Olhos Descontrolados** (por forma):
   - `uncontrolledEyes`: `false` (olho comum), `true` (descontrolado conforme o modo do menu; calmo = comum) ou `"always"` (sempre descontrolado, para formas totalmente descontroladas como Full Power / SSJ Falso).
   - `uncontrolledEyesOnTransform` (true/false): na hora de se transformar a cor pisca, em onda, entre o olho comum e o descontrolado.
-  - `uncontrolledEye1Color` / `uncontrolledEye2Color`: cor descontrolada (padrao branco).
   - Voar (Voo de busca) nao deixa mais os olhos descontrolados no modo Temporario.
 
 ## 2.17.0
@@ -313,7 +312,7 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 **Aura**: a segunda camada de aura (extraAura*) aparece aos poucos na transformacao lenta (ex.: SSJ -> Blue), como ja acontecia com o Kaioken.
 
 **Olhos Descontrolados**
-- Opcao nova nas formas: `uncontrolledEyes` (true/false), `uncontrolledEye1Color` e `uncontrolledEye2Color`. `eye1Color`/`eye2Color` continuam sendo o olho comum.
+- Opcao nova nas formas: `uncontrolledEyes` (true/false). A cor descontrolada é sempre branca. `eye1Color`/`eye2Color` continuam sendo o olho comum.
 - Menu: Olhos Descontrolados = Desativado / Temporario / Sempre Ligado. Temporario: olho descontrolado na hora ao transformar e enquanto a aura de ki estiver em uso (e `uncontrolledEyesSeconds` s depois); volta devagar (~3 s) ao olho comum.
 - A cor pisca entre a cor antiga e a nova ao se transformar numa forma de olhos descontrolados (`uncontrolledEyesFlicker`).
 
@@ -329,3 +328,8 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 - **Aura ao Carregar Ataques** (`auraOnChargeAttacks`): a aura liga sozinha enquanto você segura um ataque de Ki e para quando ele é lançado. Com a opção ligada, a aura principal usa a cor do ataque nos ids de `auraOnChargeColored` (padrão: `galick_gun`, roxo); a aura secundária do Kaioken não muda.
 - **Legendas em Atalhos** (`keyHints`): liga/desliga as mensagens dos atalhos deste mod.
 - **Troca de roupa:** o cache de transições agora descarta as mais antigas em vez de passar para a troca direta, e o motivo de uma troca direta vai para o log (`troca direta de roupa`).
+
+## 2.18.0
+- Olhos descontrolados: a cor é sempre branca (removidos `uncontrolledEye1Color`/`uncontrolledEye2Color`). Entre duas formas com `uncontrolledEyes: "always"` (ex.: SSJ Híbrido → Full Power) os olhos não piscam mais; Grade 3 / Rage continuam com a transição.
+- DMZ Blink: olhos angulares enquanto carrega Ki ou se transforma (qualquer forma); no voo etc. segue a regra normal.
+- Pelagem SSJ4 (GT): só muda o GT (Daima intacto), a cauda acompanha, tint 0.2 e quadradinho "Utilizar cor do cabelo para a pelagem". Os botões antigos (Vermelha/Cor do cabelo e brilho) foram removidos.

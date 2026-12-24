@@ -1,6 +1,7 @@
 package com.dmzbettervisualforms.mixin;
 
 import com.dmzbettervisualforms.util.FormOptionsAccess;
+import com.dragonminez.client.systems.FormVisualTransition;
 import com.dragonminez.common.config.FormConfig;
 import com.dragonminez.common.stats.StatsCapability;
 import com.dragonminez.common.stats.StatsData;
@@ -18,7 +19,7 @@ import java.lang.reflect.Field;
 /**
  * Integration with the "DMZ Blink" (DMZ Face Animations) mod, only when it is installed.
  *
- * <p>Per-form option {@code "eyeShape"}: {@code "auto"} (default, Blink's own rule by hair type), {@code "angular"} (always),
+ * <p>While charging ki or transforming (any form) the eyes are angular. Per-form option {@code "eyeShape"}: {@code "auto"} (default, Blink's own rule by hair type), {@code "angular"} (always),
  * {@code "power50"} (angular when the power release is at least 50%, e.g. SSJ2), {@code "power80"} (at least 80%, e.g. SSJ
  * Dominado / God) and {@code "normal"} (never). With a stack form, the stack form's setting wins over the base form's.</p>
  */
@@ -33,6 +34,11 @@ public abstract class BlinkAngularEyesMixin {
     private static void bvf$angularEyes(Character character, CallbackInfoReturnable<Boolean> cir) {
         if (character == null) return;
         try {
+            StatsData owner = stats(character);
+            if (owner != null && (owner.getStatus().isChargingKi() || FormVisualTransition.charge(owner) != null)) {
+                cir.setReturnValue(true); // carregando ki ou se transformando: olhos angulares (nao no voo etc.)
+                return;
+            }
             String mode = "auto";
             if (character.hasActiveStackForm()) mode = option(character.getActiveStackFormData());
             if (mode.equals("auto") && character.hasActiveForm()) mode = option(character.getActiveFormData());
@@ -55,6 +61,11 @@ public abstract class BlinkAngularEyesMixin {
 
     /** Power release (%) of the owner of this character; 100 if it cannot be read. */
     private static int release(Character character) {
+        StatsData stats = stats(character);
+        return stats == null ? 100 : stats.getResources().getPowerRelease();
+    }
+
+    private static StatsData stats(Character character) {
         StatsData stats = null;
         try {
             if (!statsFieldTried) {
@@ -70,6 +81,6 @@ public abstract class BlinkAngularEyesMixin {
             var player = Minecraft.getInstance().player;
             if (player != null) stats = StatsProvider.get(StatsCapability.INSTANCE, player).orElse(null);
         }
-        return stats == null ? 100 : stats.getResources().getPowerRelease();
+        return stats;
     }
 }

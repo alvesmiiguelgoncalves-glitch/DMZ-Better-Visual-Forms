@@ -9,8 +9,10 @@ import com.dragonminez.client.util.TextUtil;
 import com.dragonminez.common.config.ConfigManager;
 import com.dragonminez.common.config.FormConfig;
 import com.dragonminez.common.stats.character.Character;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -29,7 +31,7 @@ import java.util.Map;
 /**
  * Tela de Customizacao do DMZ:
  * <ul>
- *   <li>aba Cabelo: com o SSJ4 (GT) na previa, uma segunda caixa de cor ao lado da do cabelo = tint do cabelo;</li>
+ *   <li>aba Cabelo: com o SSJ4 (GT) na previa, uma segunda caixa de cor ao lado da do cabelo = tint do cabelo, depois a caixa de tint da pelagem (0.2) e o quadradinho "usar a cor do cabelo";</li>
  *   <li>aba Olhos: setas embaixo para alternar entre "Base" e "SSJ4 (GT)"; no SSJ4 (GT) as duas caixas de cor mudam
  *       a cor dos olhos dessa forma.</li>
  * </ul>
@@ -67,39 +69,25 @@ public abstract class CharacterCustomizationScreenMixin extends Screen {
         bvf$furControls(top);
     }
 
-    /** Pelagem do SSJ4: so "vermelha" ou "cor do cabelo" e brilho -3..+3, ao lado do painel esquerdo. */
+    /** Pelagem do SSJ4 (GT): caixa de cor (tint 0.2) + quadradinho preto "usar a cor do cabelo" (marca de selecao quando ligado). */
     private void bvf$furControls(int top) {
-        int x = BVF$LEFT_X + BVF$LEFT_W + 8;
-        int w = 120;
-        Button[] level = new Button[1];
-        Button mode = Button.builder(bvf$furModeText(), b -> {
+        addRenderableWidget(createColorButton(BVF$LEFT_X + 102, top + 10, "bvf:furTint"));
+        Button box = new Button(BVF$LEFT_X + 126, top + 13, 14, 14, Component.empty(), b -> {
             PlayerVisuals.set(PlayerVisuals.KEY_FUR_MODE, PlayerVisuals.furFromHair() ? "red" : "hair");
-            b.setMessage(bvf$furModeText());
-        }).bounds(x, top + 10, w, 20).build();
-        level[0] = Button.builder(bvf$furLevelText(), b -> {
-        }).bounds(x + 22, top + 34, w - 44, 20).build();
-        level[0].active = false;
-        Button less = Button.builder(Component.literal("-"), b -> {
-            PlayerVisuals.set(PlayerVisuals.KEY_FUR_LEVEL, String.valueOf(Math.max(-PlayerVisuals.FUR_MAX_LEVEL, PlayerVisuals.furLevel() - 1)));
-            level[0].setMessage(bvf$furLevelText());
-        }).bounds(x, top + 34, 20, 20).build();
-        Button more = Button.builder(Component.literal("+"), b -> {
-            PlayerVisuals.set(PlayerVisuals.KEY_FUR_LEVEL, String.valueOf(Math.min(PlayerVisuals.FUR_MAX_LEVEL, PlayerVisuals.furLevel() + 1)));
-            level[0].setMessage(bvf$furLevelText());
-        }).bounds(x + w - 20, top + 34, 20, 20).build();
-        addRenderableWidget(mode);
-        addRenderableWidget(level[0]);
-        addRenderableWidget(less);
-        addRenderableWidget(more);
-    }
-
-    private static Component bvf$furModeText() {
-        return Component.translatable(PlayerVisuals.furFromHair() ? "gui.dmz_better_visual_forms.fur.hair" : "gui.dmz_better_visual_forms.fur.red");
-    }
-
-    private static Component bvf$furLevelText() {
-        int level = PlayerVisuals.furLevel();
-        return Component.translatable("gui.dmz_better_visual_forms.fur.level", (level > 0 ? "+" : "") + level);
+        }, Button.DEFAULT_NARRATION) {
+            @Override
+            public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+                int x = getX();
+                int y = getY();
+                g.fill(x - 1, y - 1, x + width + 1, y + height + 1, isHoveredOrFocused() ? 0xFFFFFFFF : 0xFF808080);
+                g.fill(x, y, x + width, y + height, 0xFF000000);
+                if (PlayerVisuals.furFromHair()) {
+                    g.drawCenteredString(Minecraft.getInstance().font, "\u2714", x + width / 2 + 1, y + 3, 0xFFFFFFFF);
+                }
+            }
+        };
+        box.setTooltip(Tooltip.create(Component.translatable("gui.dmz_better_visual_forms.fur.hair")));
+        addRenderableWidget(box);
     }
 
     // ---- Olhos -----------------------------------------------------------------------------------------------------
@@ -168,6 +156,7 @@ public abstract class CharacterCustomizationScreenMixin extends Screen {
     /** Chave do {@link PlayerVisuals} para o campo de cor, ou null se for um campo normal do DMZ. */
     private String bvf$key(String field) {
         if ("bvf:hairTint".equals(field)) return PlayerVisuals.KEY_HAIR_TINT;
+        if ("bvf:furTint".equals(field)) return PlayerVisuals.KEY_FUR_TINT;
         int ssj = bvf$ssj4Index();
         if (ssj >= 0 && previewFormIndex == ssj) {
             if ("eye1Color".equals(field)) return PlayerVisuals.KEY_EYE1;

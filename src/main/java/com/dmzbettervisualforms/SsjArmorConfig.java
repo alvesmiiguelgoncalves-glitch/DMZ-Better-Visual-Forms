@@ -146,7 +146,7 @@ public final class SsjArmorConfig {
                 .defineInRange("outlinesSeconds", 5, 1, 120);
 
         UNCONTROLLED_EYES = builder
-                .comment("Olhos Descontrolados (formas com uncontrolledEyes=true): usam uncontrolledEye1Color/uncontrolledEye2Color.",
+                .comment("Olhos Descontrolados (formas com uncontrolledEyes=true): olho branco.",
                         "ALWAYS = sempre; TEMPORARY = so ao transformar e com a aura de ki (volta devagar ao olho comum); DISABLED = olho comum (eye1Color/eye2Color).")
                 .defineEnum("uncontrolledEyes", EyeMode.ALWAYS);
 

@@ -55,18 +55,13 @@ public interface FormOptionsAccess {
     /** "default", "none" (idle) or "overcharge" (base.ki_overcharge). */
     String dmzfo$chargeKiMode();
 
-    /** Olhos Descontrolados: a forma usa uncontrolledEye1Color/uncontrolledEye2Color quando o modo global permite. */
+    /** Olhos Descontrolados: olho branco. */
     /** 0 = false (olho comum), 1 = true (olho descontrolado conforme o modo global; calmo = comum), 2 = "always" (sempre descontrolado). */
     int dmzfo$uncontrolledMode();
 
     /** uncontrolledEyesOnTransform: so pisca com a cor descontrolada na hora de se transformar. */
     boolean dmzfo$uncontrolledOnTransform();
 
-    @Nullable
-    float[] dmzfo$uncontrolledEye1Rgb();
-
-    @Nullable
-    float[] dmzfo$uncontrolledEye2Rgb();
 
     /** DMZ Blink eyes: "auto", "angular" (always), "power50" (angular at >=50% power release), "power80" (>=80%) or "normal" (never). */
     String dmzfo$eyeShape();
