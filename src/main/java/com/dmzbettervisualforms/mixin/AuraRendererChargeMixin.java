@@ -111,6 +111,38 @@ public abstract class AuraRendererChargeMixin {
         }
     }
 
+    /**
+     * A forma Mistica (stack "ultimate") vem com a aura 3D Suave fixa no config e ignorava a aura escolhida pelo jogador.
+     * Aqui o tipo dessa camada passa a ser o da aura 3D escolhida.
+     */
+    @Inject(method = "getAuraLayers", at = @At("RETURN"), cancellable = true, remap = false)
+    private static void bvf$mysticUsesChosenAura(Player player, StatsData stats, float partialTick, boolean use3D,
+                                                 CallbackInfoReturnable<List<AuraRenderer.AuraLayer>> cir) {
+        try {
+            if (stats == null || !use3D) return;
+            var character = stats.getCharacter();
+            FormConfig.FormData mystic = null;
+            if (character.hasActiveStackForm() && isMystic(character.getActiveStackFormData())) {
+                mystic = character.getActiveStackFormData();
+            } else if (stats.getStatus().isActionCharging() && stats.getStatus().getSelectedAction() == ActionMode.STACK) {
+                FormConfig.FormData next = TransformationsHelper.presentNextStackForm(stats);
+                if (isMystic(next)) mystic = next;
+            }
+            if (mystic == null) return;
+            int id = mystic.getAuraLayer() != null ? mystic.getAuraLayer() : 1;
+            String chosen = FormConfig.resolveAura3DType(FormConfig.AURA_3D_USER_PREFERENCE,
+                    com.dragonminez.client.render.effects.AuraModeState.style(player));
+            for (AuraRenderer.AuraLayer layer : cir.getReturnValue()) {
+                if (layer.layerId == id) layer.type = chosen;
+            }
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    private static boolean isMystic(FormConfig.FormData form) {
+        return form != null && "ultimate".equalsIgnoreCase(form.getName());
+    }
+
     private static boolean hasLayer(List<AuraRenderer.AuraLayer> layers, int id) {
         for (AuraRenderer.AuraLayer l : layers) if (l.layerId == id) return true;
         return false;

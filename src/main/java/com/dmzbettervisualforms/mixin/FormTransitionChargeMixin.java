@@ -31,4 +31,13 @@ public abstract class FormTransitionChargeMixin {
             // fica a forma comum
         }
     }
+
+    /** Kaio-ken: no anime a mudanca e instantanea, entao a aparencia entra de uma vez (sem a transicao gradual das outras formas). */
+    @Inject(method = "charge", at = @At("RETURN"), cancellable = true, remap = false)
+    private void bvf$kaiokenInstant(Character character, double time, CallbackInfoReturnable<FormTransition.Charge> cir) {
+        FormTransition.Charge charge = cir.getReturnValue();
+        if (charge == null || !charge.stack() || charge.factor() >= 1.0f || charge.group() == null) return;
+        if (!"kaioken".equalsIgnoreCase(charge.group())) return;
+        cir.setReturnValue(new FormTransition.Charge(charge.target(), true, charge.group(), charge.look(), 1.0f));
+    }
 }

@@ -343,3 +343,10 @@ Ao se transformar numa forma listada em `falseForm.pairs` (`config/dmz_better_vi
 - A forma Absorção do Glind não é mais tratada como SSJ4 (GT) na Customização (olhos, tint, pelagem).
 - Ao criar um personagem novo (tela de escolha de raça), as escolhas de customização do SSJ4 (GT) são apagadas.
 - Olhos descontrolados: o branco não passa mais pela mistura gradual de cores (só o olho da forma faz essa transição); a piscada agora é seca.
+
+## 2.18.3
+- Kaio-ken: a aparência entra de uma vez ao se transformar (sem transição gradual).
+- Forma Mística (stack): usa a aura 3D escolhida pelo jogador (antes ficava sempre na Suave).
+- Mão em primeira pessoa: o tint da forma agora faz a transição, como no corpo.
+- Olhos descontrolados: a 1ª piscada branca não fica mais acinzentada.
+- Customização SSJ4 (GT): caixas de cor e quadradinhos mais para o centro, fora da barra de rolagem.

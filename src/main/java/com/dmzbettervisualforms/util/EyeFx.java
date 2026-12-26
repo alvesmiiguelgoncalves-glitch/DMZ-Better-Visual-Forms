@@ -83,7 +83,7 @@ public final class EyeFx {
             if (fully(charge.target()) && stats.getCharacter().hasActiveForm() && fully(stats.getCharacter().getActiveFormData())) return null;
             VisualEvents.noteEyeCharge(player);
             float f = charge.factor();
-            float amp = Math.min(1.0f, f * 4.0f);
+            float amp = 1.0f; // sem rampa: a rampa misturava o branco com a cor calma (cinza) na 1a piscada
             double phase = Math.PI * 2.0 * (f * 8.0 + f * f * 6.0);
             // perto do fim a onda se firma no branco (depois ele desvanece de forma gradual)
             float hold = smooth(0.86f, 0.96f, f);

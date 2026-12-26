@@ -65,8 +65,8 @@ public abstract class CharacterCustomizationScreenMixin extends Screen {
     private void bvf$hairTint(int top, CallbackInfo ci) {
         if (bvf$ssj4Index() < 0 || previewFormIndex != bvf$ssj4Index()) return;
         TexturedTextButton hair = colorButtons.get("hairColor");
-        if (hair != null) hair.setX(BVF$LEFT_X + 46);
-        addRenderableWidget(createColorButton(BVF$LEFT_X + 74, top + 10, "bvf:hairTint"));
+        if (hair != null) hair.setX(BVF$LEFT_X + 36);
+        addRenderableWidget(createColorButton(BVF$LEFT_X + 62, top + 10, "bvf:hairTint"));
         bvf$furControls(top);
     }
 
@@ -75,11 +75,11 @@ public abstract class CharacterCustomizationScreenMixin extends Screen {
      * "desativar os tints" (cores originais do cabelo e da pelagem). Marca de selecao quando ligados.
      */
     private void bvf$furControls(int top) {
-        addRenderableWidget(createColorButton(BVF$LEFT_X + 102, top + 10, "bvf:furTint"));
-        addRenderableWidget(bvf$checkbox(BVF$LEFT_X + 126, top + 10, "gui.dmz_better_visual_forms.fur.hair",
+        addRenderableWidget(createColorButton(BVF$LEFT_X + 88, top + 10, "bvf:furTint"));
+        addRenderableWidget(bvf$checkbox(BVF$LEFT_X + 114, top + 10, "gui.dmz_better_visual_forms.fur.hair",
                 PlayerVisuals::furFromHair,
                 () -> PlayerVisuals.set(PlayerVisuals.KEY_FUR_MODE, PlayerVisuals.furFromHair() ? "red" : "hair")));
-        addRenderableWidget(bvf$checkbox(BVF$LEFT_X + 126, top + 21, "gui.dmz_better_visual_forms.tints.off",
+        addRenderableWidget(bvf$checkbox(BVF$LEFT_X + 114, top + 21, "gui.dmz_better_visual_forms.tints.off",
                 PlayerVisuals::tintsOff,
                 () -> PlayerVisuals.set(PlayerVisuals.KEY_TINTS_OFF, PlayerVisuals.tintsOff() ? "0" : "1")));
     }

@@ -48,7 +48,8 @@
     "FloatingRocksMixin",
     "FurTailPartsMixin",
     "FurTailBodyMixin",
-    "NewCharacterResetsVisualsMixin"
+    "NewCharacterResetsVisualsMixin",
+    "HandTintMixin"
   ],
   "server": [],
   "injectors": {
